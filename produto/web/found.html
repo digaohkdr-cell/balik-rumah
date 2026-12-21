@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Balik Rumah</title>
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <a class="btn btn-plain btn-auto skip-link" href="#main" data-t="SKIP_LINK">Skip to content</a>
+
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M3 13 14 3l11 10"/><path d="M6 12v13h16V12"/>
+          <path d="M14 22c-2 0-3.2-1-3.2-2.3 0-1.5 1.6-2.9 3.2-2.9s3.2 1.4 3.2 2.9c0 1.3-1.2 2.3-3.2 2.3Z"/>
+          <path d="M10.5 15.5v.5M17.5 15.5v.5M12.8 13.5v.5M15.2 13.5v.5"/>
+        </svg>
+        <span>Balik Rumah</span>
+      </a>
+      <nav aria-label="Main" data-t-label="NAV_LABEL">
+        <ul class="site-nav">
+          <li><a href="found.html" data-t="NAV_FOUND">Found a pet</a></li>
+          <li><a href="register.html" data-t="NAV_PETS">My pets</a></li>
+          <li><a href="lost.html" data-t="NAV_LOST">Lost a pet</a></li>
+          <li><a href="support.html" data-t="NAV_SUPPORT">Shelter Supporter</a></li>
+          <li><a href="panel.html" data-t="NAV_PANEL">Where the money goes</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="wrap wrap-wide stack">
+      <h1 data-t="F2_TITLE">Found a pet?</h1>
+      <p class="lede" data-t="F2_SUBTITLE">Send one photo. You don't need an account.</p>
+
+      <div class="banner banner-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="M12 11v5M12 7.5v.5"/></svg><div><p data-t="PUBLIC_DEMO_NOTE">This is a public demonstration and its payments are simulated. Don't send personal details, or photos that show people, addresses or phone numbers.</p><p data-t="PUBLIC_DEMO_ERASE_FINDER">After a search, you can delete your photo on this page. A photo you send without searching is deleted after one hour, the next time anyone uses the site.</p></div></div>
+
+      <form id="form" class="stack" novalidate>
+        <fieldset class="field" id="photo-field">
+          <legend data-t="F2_LABEL_PHOTO">Photo (1)</legend>
+          <span class="hint" data-t="ONE_ANIMAL_HINT">One animal per photo. The system can't tell animals apart in a group.</span>
+          <div id="photo"></div>
+        </fieldset>
+
+      <section class="stack-s" aria-labelledby="sample-title">
+        <h2 id="sample-title" class="sr-only" data-t="F2_SAMPLE_PACK">Try with a sample picture</h2>
+        <div class="field">
+          <label for="sample" data-t="F2_SAMPLE_LABEL">Choose a sample picture</label>
+          <span class="hint" data-t="F2_SAMPLE_HELP">Sample pictures are drawings of demo pets. They are not real animals.</span>
+          <select id="sample"></select>
+        </div>
+        <div id="sample-state" data-state="empty"></div>
+        <button type="button" id="sample-go" class="btn btn-plain" data-t="F2_SAMPLE_PACK">Try with a sample picture</button>
+      </section>
+
+        <fieldset class="field" id="species-field">
+          <legend data-t="F2_LABEL_SPECIES">Species</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="species" value="dog"><span data-t="F2_OPTION_DOG">Dog</span></label>
+            <label class="choice"><input type="radio" name="species" value="cat"><span data-t="F2_OPTION_CAT">Cat</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="colour" data-t="F2_LABEL_COLOUR">Main colour (optional)</label>
+          <span class="hint" data-t="F2_HINT_COLOUR">If you give a colour, results are filtered by it. You can search again without colour.</span>
+          <select id="colour"></select>
+        </div>
+
+        <div class="field">
+          <label for="area" data-t="F2_LABEL_AREA">Area (neighbourhood or city)</label>
+          <span class="hint" data-t="FIELD_AREA_HINT">Up to 40 characters, no numbers.</span>
+          <input type="text" id="area" name="area" maxlength="40" autocomplete="off" list="areas">
+          <datalist id="areas"></datalist>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" id="search" class="btn" data-t="F2_BUTTON_SEARCH">Look for matches</button>
+        </div>
+      </form>
+
+      <!-- F2 state: empty, loading (with cancel), error. -->
+      <div id="state" data-state="empty"></div>
+
+      <!-- F3: candidates, never a confirmation. Empty until the first search returns. -->
+      <section id="results" class="stack" aria-labelledby="results-title" tabindex="-1">
+        <h2 id="results-title" data-t="F3_TITLE">Possible matches</h2>
+        <div class="stack-s">
+          <div class="banner banner-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="M12 11v6"/><path d="M12 7v.5"/></svg><p data-t="F3_BANNER">These are possible matches, not a confirmation. Contact an owner to check.</p></div>
+          <p class="small" data-t="F3_EXPECTATION">In our test with 1,000 pets, the right pet was among the five in about two out of three searches, more often for dogs than for cats. If you don't see it, register the animal you found.</p>
+          <div class="banner banner-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 3 22 20H2Z"/><path d="M12 9v5"/><path d="M12 17v.5"/></svg><p data-t="SCAM_NOTICE">Balik Rumah never charges to return a pet. Don't pay anyone who asks for money.</p></div>
+        </div>
+        <div id="only-demo" hidden></div>
+        <div id="state-f3" data-state="empty"></div>
+        <p id="filter" class="small muted" hidden></p>
+        <ol id="cards" class="plain-list stack"></ol>
+        <div class="btn-row" id="after">
+          <button type="button" id="none" class="btn btn-plain" data-t="F3_BUTTON_NONE">None of these, register the animal I found</button>
+          <button type="button" id="no-colour" class="btn btn-plain" data-t="F3_BUTTON_NO_COLOUR">Search again without colour</button>
+        </div>
+      </section>
+      <div id="erase" hidden></div>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap stack-s">
+      <p data-t="FOOTER_DEMO">Demonstration. All payments are simulated and all shelters are fictional.</p>
+      <p data-t="FOOTER_FREE">Registering, searching, alerts, posters and chat are free for everyone.</p>
+    </div>
+  </footer>
+
+  <script src="js/embedder.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages/found.js"></script>
+</body>
+</html>

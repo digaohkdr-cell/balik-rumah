@@ -1,0 +1,10 @@
+# Banco e mídia gerados pelo servidor e pela semeadura (BR_DB, BR_MEDIA)
+dados/
+*.db
+*.db-wal
+*.db-shm
+
+# Saídas de execução
+*.log
+__pycache__/
+*.pyc

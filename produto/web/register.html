@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Balik Rumah</title>
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <a class="btn btn-plain btn-auto skip-link" href="#main" data-t="SKIP_LINK">Skip to content</a>
+
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M3 13 14 3l11 10"/><path d="M6 12v13h16V12"/>
+          <path d="M14 22c-2 0-3.2-1-3.2-2.3 0-1.5 1.6-2.9 3.2-2.9s3.2 1.4 3.2 2.9c0 1.3-1.2 2.3-3.2 2.3Z"/>
+          <path d="M10.5 15.5v.5M17.5 15.5v.5M12.8 13.5v.5M15.2 13.5v.5"/>
+        </svg>
+        <span>Balik Rumah</span>
+      </a>
+      <nav aria-label="Main" data-t-label="NAV_LABEL">
+        <ul class="site-nav">
+          <li><a href="found.html" data-t="NAV_FOUND">Found a pet</a></li>
+          <li><a href="register.html" data-t="NAV_PETS">My pets</a></li>
+          <li><a href="lost.html" data-t="NAV_LOST">Lost a pet</a></li>
+          <li><a href="support.html" data-t="NAV_SUPPORT">Shelter Supporter</a></li>
+          <li><a href="panel.html" data-t="NAV_PANEL">Where the money goes</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="wrap stack">
+      <section id="inbox" class="stack-s" hidden></section>
+      <h1 data-t="F1_TITLE">Register your pet</h1>
+      <p class="lede" data-t="F1_SUBTITLE">Add up to 5 photos. Your pet's secret mark is only for you to confirm ownership later.</p>
+      <p class="small muted" data-t="ACCOUNT_COOKIE_NOTE">Your account lives in this browser. If you clear its cookies, you lose access to your pets in this demo.</p>
+
+      <div class="banner banner-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="M12 11v5M12 7.5v.5"/></svg><div><p data-t="PUBLIC_DEMO_NOTE">This is a public demonstration and its payments are simulated. Don't send personal details, or photos that show people, addresses or phone numbers.</p><p data-t="PUBLIC_DEMO_ERASE_OWNER">You can delete a pet, or everything you sent, at the bottom of this page.</p></div></div>
+
+      <!-- Result of saving the pet: empty, loading, error or success. -->
+      <div id="state" data-state="empty"></div>
+
+      <form id="form" class="stack" novalidate>
+        <fieldset class="field" id="photos-field">
+          <legend data-t="F1_LABEL_PHOTOS">Photos (1 to 5)</legend>
+          <span class="hint" data-t="ONE_ANIMAL_HINT">One animal per photo. The system can't tell animals apart in a group.</span>
+          <span class="hint" data-t="F1_HINT_PHOTO_PRIVACY">Don't send photos with a visible address or phone number.</span>
+          <div id="photos"></div>
+        </fieldset>
+
+        <fieldset class="field" id="species-field">
+          <legend data-t="F1_LABEL_SPECIES">Species</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="species" value="dog"><span data-t="F1_OPTION_DOG">Dog</span></label>
+            <label class="choice"><input type="radio" name="species" value="cat"><span data-t="F1_OPTION_CAT">Cat</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="colour" data-t="F1_LABEL_COLOUR">Main colour</label>
+          <select id="colour" name="main_color"></select>
+        </div>
+
+        <div class="field">
+          <label for="area" data-t="F1_LABEL_AREA">Area (neighbourhood or city)</label>
+          <span class="hint" data-t="F1_HINT_AREA">Up to 40 characters, no numbers. Don't write a street or house number.</span>
+          <input type="text" id="area" name="area" maxlength="40" autocomplete="off" list="areas">
+          <datalist id="areas"></datalist>
+        </div>
+
+        <div class="field">
+          <label for="name" data-t="F1_LABEL_NAME">Pet's name (optional, only you see it)</label>
+          <input type="text" id="name" name="name" maxlength="40" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="secret" data-t="F1_LABEL_SECRET">Secret mark</label>
+          <span class="hint" data-t="F1_HINT_SECRET">Describe one unique mark only you would know, like a scar or a collar detail.</span>
+          <input type="text" id="secret" name="secret_mark" maxlength="100" autocomplete="off">
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" id="save" class="btn" data-t="F1_BUTTON_SAVE">Save pet</button>
+          <a class="btn btn-plain" href="index.html" data-t="F1_BUTTON_CANCEL">Cancel</a>
+        </div>
+      </form>
+
+      <section class="stack" aria-labelledby="pets-title">
+        <h2 id="pets-title" data-t="F1_SECTION_PETS">My pets</h2>
+        <p class="muted" data-t="F1_SECTION_PETS_NOTE">Your registered pets. Registering and searching are always free.</p>
+        <div id="pets-state" data-state="empty"></div>
+        <ul id="pets" class="plain-list stack"></ul>
+      </section>
+
+      <section id="erase" class="stack-s" aria-labelledby="erase-title" hidden>
+        <h2 id="erase-title" data-t="ERASE_ALL_TITLE">Delete my data</h2>
+        <p class="muted" data-t="ERASE_ALL_TEXT">Removes your account in this browser, all your pets, their photos and their chats from the site at once. Backup copies are deleted within 7 days.</p>
+      </section>
+      <div id="erased"></div>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap stack-s">
+      <p data-t="FOOTER_DEMO">Demonstration. All payments are simulated and all shelters are fictional.</p>
+      <p data-t="FOOTER_FREE">Registering, searching, alerts, posters and chat are free for everyone.</p>
+    </div>
+  </footer>
+
+  <script src="js/embedder.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages/register.js"></script>
+  <script src="js/pages/inbox.js"></script>
+</body>
+</html>

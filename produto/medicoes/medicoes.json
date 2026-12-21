@@ -1,0 +1,138 @@
+{
+  "gerado_em": "21/12/2026 14:57",
+  "computador": {
+    "processador": "AMD Ryzen 7 5825U with Radeon Graphics",
+    "nucleos_logicos": 16,
+    "sistema": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "numpy": "2.5.4",
+    "onnxruntime": "1.32.0",
+    "ram_gb": 15.4
+  },
+  "threads_de_trabalho": 1,
+  "observacao": "Medições sequenciais, sem outros programas de propósito. Números medidos, não estimados. Pets desenhados não medem acerto de busca.",
+  "tempo_analise_por_foto_ms": {
+    "valor": 847.913,
+    "unidade": "ms por foto",
+    "mediana": 847.913,
+    "p95": 1049.321,
+    "minimo": 788.687,
+    "maximo": 1298.019,
+    "repeticoes": 60,
+    "como_foi_medido": "embed.embed_bytes sobre 20 imagens sintéticas (de 108, espaçadas), 3 rodadas; inclui leitura, rotação EXIF, segmentação U2Net e dois passos DINOv2 e dHash. Uma inferência por vez (Lock). Aquecimento de 1 foto fora da medição.",
+    "imagens": 20,
+    "rodadas": 3,
+    "carga_dos_modelos_s": 1.04
+  },
+  "tempo_busca_36_pets_ms": {
+    "valor": 0.031,
+    "unidade": "ms por busca",
+    "mediana": 0.031,
+    "p95": 0.063,
+    "minimo": 0.03,
+    "maximo": 0.307,
+    "repeticoes": 200,
+    "como_foi_medido": "filtro de espécie + rank.top_candidates(k=5) sobre os vetores 'animal' das 72 fotos de cadastro dos 36 pets (sintéticos); consulta = foto de achado de cada pet, em rodada.",
+    "pets": 36,
+    "vetores_no_acervo": 72,
+    "consultas_distintas": 36
+  },
+  "tempo_busca_3266_vetores_ms": {
+    "valor": 0.381,
+    "unidade": "ms por busca",
+    "mediana": 0.381,
+    "p95": 0.57,
+    "minimo": 0.299,
+    "maximo": 0.683,
+    "repeticoes": 60,
+    "como_foi_medido": "rank.top_candidates(k=5) sobre todas as 3.266 fotos de teste2/dados/vetores.npz (vetores 'animal'); consultas sorteadas com semente 7. Arquivo lido só para medir tempo.",
+    "vetores": 3266,
+    "pets_distintos": 1000,
+    "consultas": 60
+  },
+  "tempo_busca_vetores_aleatorios_1000_ms": {
+    "valor": 0.084,
+    "unidade": "ms por busca",
+    "mediana": 0.084,
+    "p95": 0.141,
+    "minimo": 0.07,
+    "maximo": 0.202,
+    "repeticoes": 50,
+    "como_foi_medido": "vetores aleatórios, mede só tempo: rank.top_candidates(k=5), 1000 vetores, pet a cada 3 fotos; 50 consultas aleatórias.",
+    "vetores": 1000,
+    "rotulo": "vetores aleatórios, mede só tempo"
+  },
+  "tempo_busca_vetores_aleatorios_10000_ms": {
+    "valor": 0.866,
+    "unidade": "ms por busca",
+    "mediana": 0.866,
+    "p95": 1.171,
+    "minimo": 0.622,
+    "maximo": 1.555,
+    "repeticoes": 30,
+    "como_foi_medido": "vetores aleatórios, mede só tempo: rank.top_candidates(k=5), 10000 vetores, pet a cada 3 fotos; 30 consultas aleatórias.",
+    "vetores": 10000,
+    "rotulo": "vetores aleatórios, mede só tempo"
+  },
+  "tempo_busca_vetores_aleatorios_100000_ms": {
+    "valor": 11.665,
+    "unidade": "ms por busca",
+    "mediana": 11.665,
+    "p95": 12.943,
+    "minimo": 11.383,
+    "maximo": 13.599,
+    "repeticoes": 10,
+    "como_foi_medido": "vetores aleatórios, mede só tempo: rank.top_candidates(k=5), 100000 vetores, pet a cada 3 fotos; 10 consultas aleatórias.",
+    "vetores": 100000,
+    "rotulo": "vetores aleatórios, mede só tempo"
+  },
+  "tamanho_front": {
+    "valor": 142186,
+    "unidade": "bytes (html + css + js de produto/web)",
+    "como_foi_medido": "soma tamanho em disco; gzip nível 9 pela biblioteca padrão; sem minificação",
+    "html_css_js_bytes": 142186,
+    "html_css_js_gzip_bytes": 49958,
+    "todos_arquivos_web_bytes": 156621,
+    "arquivos_html_css_js": 25,
+    "orcamento_meta_bytes": 153600,
+    "dentro_do_orcamento": true
+  },
+  "bytes_por_foto_banco": {
+    "valor": 3136.0,
+    "unidade": "bytes por foto (BLOBs)",
+    "mediana": 3136.0,
+    "p95": 3136.0,
+    "minimo": 3136.0,
+    "maximo": 3136.0,
+    "repeticoes": 72,
+    "como_foi_medido": "length() de animal + orig + dh em cada linha de pet_photo após semear.py; metadados de texto não entram.",
+    "fotos": 72
+  },
+  "bytes_por_foto_disco": {
+    "valor": 37850.0,
+    "unidade": "bytes por foto (JPEG grande + miniatura)",
+    "mediana": 37850.0,
+    "p95": 51044.3,
+    "minimo": 24798.0,
+    "maximo": 52830.0,
+    "repeticoes": 72,
+    "como_foi_medido": "tamanho em disco dos dois arquivos de cada foto semeada (sem o banco).",
+    "fotos": 72,
+    "banco_arquivo_total_bytes": 528384,
+    "banco_por_foto_bytes": 7338.7,
+    "banco_por_foto_como": "arquivo app.db + WAL dividido pelo número de fotos (inclui índices e tabelas vazias)"
+  },
+  "memoria_servidor_depois_de_semear": {
+    "rss_mb": 205.4,
+    "pico_working_set_mb": 210.4,
+    "como_foi_medido": "psutil.Process(PID).memory_info().rss do processo do servidor, 1 s depois de /api/health responder, com o banco de 36 pets semeado e o embedder ONNX carregado.",
+    "processos": 1
+  },
+  "memoria_deste_script": {
+    "valor": 680.1,
+    "unidade": "MB (RSS)",
+    "como_foi_medido": "psutil RSS deste script depois de carregar os modelos ONNX e medir as fotos",
+    "repeticoes": 1
+  },
+  "duracao_total_s": 64.4
+}

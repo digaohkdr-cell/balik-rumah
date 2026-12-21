@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Balik Rumah</title>
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <a class="btn btn-plain btn-auto skip-link no-print" href="#main" data-t="SKIP_LINK">Skip to content</a>
+
+  <header class="site-head no-print">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M3 13 14 3l11 10"/><path d="M6 12v13h16V12"/>
+          <path d="M14 22c-2 0-3.2-1-3.2-2.3 0-1.5 1.6-2.9 3.2-2.9s3.2 1.4 3.2 2.9c0 1.3-1.2 2.3-3.2 2.3Z"/>
+          <path d="M10.5 15.5v.5M17.5 15.5v.5M12.8 13.5v.5M15.2 13.5v.5"/>
+        </svg>
+        <span>Balik Rumah</span>
+      </a>
+      <nav aria-label="Main" data-t-label="NAV_LABEL">
+        <ul class="site-nav">
+          <li><a href="found.html" data-t="NAV_FOUND">Found a pet</a></li>
+          <li><a href="register.html" data-t="NAV_PETS">My pets</a></li>
+          <li><a href="lost.html" data-t="NAV_LOST">Lost a pet</a></li>
+          <li><a href="support.html" data-t="NAV_SUPPORT">Shelter Supporter</a></li>
+          <li><a href="panel.html" data-t="NAV_PANEL">Where the money goes</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="wrap stack">
+      <!-- Poster states: loading, error, empty (no pet in the link or not found), success (the poster below). -->
+      <div id="state" data-state="empty" class="no-print"></div>
+
+      <article id="poster" class="poster" hidden>
+        <p class="headline" id="headline"></p>
+        <img class="photo" id="photo" alt="" width="256" height="256">
+        <ul class="facts" id="facts"></ul>
+        <p id="stamp"></p>
+        <p data-t="POSTER_NOTE">Free for everyone. Balik Rumah never charges to return a pet.</p>
+        <p data-t="POSTER_CONTACT">Find this pet on the Balik Rumah site to contact the owner through the app.</p>
+        <p class="small" id="site"></p>
+        <p class="sponsor" data-t="POSTER_SPONSOR">Sponsored by Demo Sponsor (demo)</p>
+      </article>
+
+      <div class="btn-row no-print">
+        <button type="button" id="print" class="btn" data-t="POSTER_PRINT">Print this poster</button>
+        <a class="btn btn-plain" href="lost.html" data-t="COMMON_BACK">Back</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-foot no-print">
+    <div class="wrap stack-s">
+      <p data-t="FOOTER_DEMO">Demonstration. All payments are simulated and all shelters are fictional.</p>
+      <p data-t="FOOTER_FREE">Registering, searching, alerts, posters and chat are free for everyone.</p>
+    </div>
+  </footer>
+
+  <script src="js/embedder.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages/poster.js"></script>
+</body>
+</html>

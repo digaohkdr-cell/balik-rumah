@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Balik Rumah</title>
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <a class="btn btn-plain btn-auto skip-link" href="#main" data-t="SKIP_LINK">Skip to content</a>
+
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M3 13 14 3l11 10"/><path d="M6 12v13h16V12"/>
+          <path d="M14 22c-2 0-3.2-1-3.2-2.3 0-1.5 1.6-2.9 3.2-2.9s3.2 1.4 3.2 2.9c0 1.3-1.2 2.3-3.2 2.3Z"/>
+          <path d="M10.5 15.5v.5M17.5 15.5v.5M12.8 13.5v.5M15.2 13.5v.5"/>
+        </svg>
+        <span>Balik Rumah</span>
+      </a>
+      <nav aria-label="Main" data-t-label="NAV_LABEL">
+        <ul class="site-nav">
+          <li><a href="found.html" data-t="NAV_FOUND">Found a pet</a></li>
+          <li><a href="register.html" data-t="NAV_PETS">My pets</a></li>
+          <li><a href="lost.html" data-t="NAV_LOST">Lost my pet</a></li>
+          <li><a href="support.html" data-t="NAV_SUPPORT">Support a shelter</a></li>
+          <li><a href="panel.html" data-t="NAV_PANEL">Where the money goes</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="wrap wrap-wide stack">
+      <h1 data-t="F7_TITLE">Where the money goes</h1>
+
+      <div class="banner banner-warn"><p data-t="F7_NOTICE">SIMULATED PAYMENT. All figures on this panel are simulated.</p></div>
+
+      <div class="field">
+        <label for="month" data-t="F7_MONTH">Month</label>
+        <input type="month" id="month" name="month">
+      </div>
+
+      <div id="state" data-state="empty"></div>
+
+      <div id="receipt-box" class="stack" hidden>
+        <section class="receipt" aria-labelledby="receipt-title">
+          <h2 id="receipt-title"></h2>
+          <dl id="lines"></dl>
+        </section>
+
+        <div id="seeded-box" class="banner banner-info" hidden><p data-t="SEEDED_NOTE">Seeded from our base-case assumption, plus anything simulated here.</p></div>
+        <p class="small muted" data-t="F7_NOTE">Shelters shown are demonstration names. No real organisation receives funds in this demo.</p>
+
+        <section class="stack-s">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" data-t="F7_TABLE_SHELTER">Shelter</th>
+                <th scope="col" data-t="F7_TABLE_AMOUNT">Received (RM)</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p class="small muted" data-t="F7_SUPPORTERS_NOTE">Only people who asked to appear are named.</p>
+        </section>
+      </div>
+
+      <section class="stack" aria-labelledby="sponsor-title">
+        <h2 id="sponsor-title"><span data-t="F7_SPONSOR_TITLE">Sponsor the free posters (simulated)</span> <span class="stamp" data-t="F7_SPONSOR_SEAL">SIMULATED</span></h2>
+        <p data-t="F7_SPONSOR_TEXT">Sponsors get a slot on every free poster. Sponsorship pays for hosting first; the rest goes to shelters. In this demo the amount enters the panel, but the name you type is not shown to anyone.</p>
+        <form id="sponsor-form" class="stack" novalidate>
+          <div class="field">
+            <label for="sponsor-name" data-t="F7_SPONSOR_NAME_LABEL">Sponsor name (not shown publicly)</label>
+            <input type="text" id="sponsor-name" name="sponsor_name" maxlength="40" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="sponsor-amount" data-t="F7_SPONSOR_AMOUNT_LABEL">Amount</label>
+            <select id="sponsor-amount" name="amount_sen"></select>
+          </div>
+          <div class="field">
+            <label for="sponsor-simulate" data-t="F6_SIMULATE_LABEL">Simulate</label>
+            <select id="sponsor-simulate" name="simulate">
+              <option value="approved" data-t="F6_SIM_APPROVED">approved</option>
+              <option value="declined" data-t="F6_SIM_DECLINED">declined</option>
+            </select>
+          </div>
+          <div id="sponsor-state" data-state="empty"></div>
+          <div class="btn-row">
+            <button type="submit" class="btn" id="sponsor-btn" data-t="F7_SPONSOR_BUTTON">Sponsor (simulated)</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap stack-s">
+      <p data-t="FOOTER_DEMO">Demonstration. All payments are simulated and all shelters are fictional.</p>
+      <p data-t="FOOTER_FREE">Registering, searching, alerts, posters and chat are free for everyone.</p>
+    </div>
+  </footer>
+
+  <script src="js/embedder.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages/panel.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Balik Rumah</title>
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <a class="btn btn-plain btn-auto skip-link" href="#main" data-t="SKIP_LINK">Skip to content</a>
+
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M3 13 14 3l11 10"/><path d="M6 12v13h16V12"/>
+          <path d="M14 22c-2 0-3.2-1-3.2-2.3 0-1.5 1.6-2.9 3.2-2.9s3.2 1.4 3.2 2.9c0 1.3-1.2 2.3-3.2 2.3Z"/>
+          <path d="M10.5 15.5v.5M17.5 15.5v.5M12.8 13.5v.5M15.2 13.5v.5"/>
+        </svg>
+        <span>Balik Rumah</span>
+      </a>
+      <nav aria-label="Main" data-t-label="NAV_LABEL">
+        <ul class="site-nav">
+          <li><a href="found.html" data-t="NAV_FOUND">Found a pet</a></li>
+          <li><a href="register.html" data-t="NAV_PETS">My pets</a></li>
+          <li><a href="lost.html" data-t="NAV_LOST">Lost a pet</a></li>
+          <li><a href="support.html" data-t="NAV_SUPPORT">Shelter Supporter</a></li>
+          <li><a href="panel.html" data-t="NAV_PANEL">Where the money goes</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="wrap stack">
+      <h1 data-t="F5_TITLE">Mark a pet as lost</h1>
+      <p id="f5-text" class="lede" hidden></p>
+
+      <!-- F5 state: empty (with a link to register), loading, error, success. -->
+      <div id="state" data-state="empty"></div>
+      <p id="empty-link-box" hidden><a href="register.html" data-t="F5_EMPTY_LINK">Register a pet</a></p>
+
+      <div class="field">
+        <label for="pet" data-t="F1_SECTION_PETS">My pets</label>
+        <select id="pet"></select>
+      </div>
+
+      <div id="detail"></div>
+
+      <div class="btn-row" id="actions">
+        <button type="button" id="mark" class="btn btn-danger" data-t="F5_BUTTON_LOST">Mark as lost</button>
+        <button type="button" id="found" class="btn btn-plain" data-t="F5_BUTTON_FOUND" hidden>I found my pet</button>
+      </div>
+      <p><a id="poster-link" href="poster.html" data-t="F5_POSTER_LINK" hidden>Print a poster</a></p>
+
+      <!-- Step before the alert goes out: nothing is sent until the user confirms. -->
+      <div id="confirm" class="notice-card" hidden>
+        <div class="body">
+          <p id="confirm-text"></p>
+        </div>
+        <div class="tear btn-row">
+          <button type="button" id="confirm-yes" class="btn btn-danger" data-t="F5_BUTTON_LOST">Mark as lost</button>
+          <button type="button" id="confirm-no" class="btn btn-plain" data-t="COMMON_CANCEL">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Candidates from found animals listed in the same species. Not measured in that direction (N14). -->
+      <section id="sightings" class="stack" aria-labelledby="sightings-title" hidden>
+        <h2 id="sightings-title" data-t="POSSIBLE_SIGHTINGS">Possible sightings of your pet. These are possible matches, not confirmations.</h2>
+        <ol id="sighting-list" class="plain-list stack"></ol>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap stack-s">
+      <p data-t="FOOTER_DEMO">Demonstration. All payments are simulated and all shelters are fictional.</p>
+      <p data-t="FOOTER_FREE">Registering, searching, alerts, posters and chat are free for everyone.</p>
+    </div>
+  </footer>
+
+  <script src="js/embedder.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages/lost.js"></script>
+</body>
+</html>

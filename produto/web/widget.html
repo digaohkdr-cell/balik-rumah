@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Balik Rumah</title>
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body class="embed">
+  <a class="btn btn-plain btn-auto skip-link" href="#main" data-t="SKIP_LINK">Skip to content</a>
+
+  <!-- Narrow version of F2 and F3 for an iframe. Shows public results only: no account data. -->
+  <main id="main" tabindex="-1">
+    <div class="wrap stack">
+
+      <section class="stack" aria-labelledby="f2-title">
+        <h1 id="f2-title" data-t="F2_TITLE">Found a pet?</h1>
+        <p class="lede" data-t="F2_SUBTITLE">Send one photo. You don't need an account.</p>
+
+        <div class="banner banner-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="M12 11v5M12 7.5v.5"/></svg><div><p data-t="PUBLIC_DEMO_NOTE">This is a public demonstration and its payments are simulated. Don't send personal details, or photos that show people, addresses or phone numbers.</p><p data-t="PUBLIC_DEMO_ERASE_FINDER">After a search, you can delete your photo on this page. A photo you send without searching is deleted after one hour, the next time anyone uses the site.</p></div></div>
+
+        <form id="form" class="stack">
+          <fieldset class="field">
+            <legend data-t="F2_LABEL_PHOTO">Photo (1)</legend>
+            <div id="photos"></div>
+          </fieldset>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-plain" id="sample-btn" data-t="F2_SAMPLE_PACK">Try with a sample picture</button>
+          </div>
+          <p class="small muted" data-t="F2_SAMPLE_HELP">Sample pictures are drawings of demo pets. They are not real animals.</p>
+
+          <fieldset class="field">
+            <legend data-t="F2_LABEL_SPECIES">Species</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="species" value="dog" required><span data-t="SPECIES_DOG">Dog</span></label>
+              <label class="choice"><input type="radio" name="species" value="cat"><span data-t="SPECIES_CAT">Cat</span></label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="colour" data-t="F2_LABEL_COLOUR">Main colour (optional)</label>
+            <span class="hint" data-t="F2_HINT_COLOUR">If you give a colour, results are filtered by it. You can search again without colour.</span>
+            <select id="colour" name="main_color"></select>
+          </div>
+
+          <div class="field">
+            <label for="area" data-t="F2_LABEL_AREA">Area (neighbourhood or city)</label>
+            <span class="hint" data-t="FIELD_AREA_HINT">Up to 40 characters, no numbers.</span>
+            <input type="text" id="area" name="area" maxlength="40" autocomplete="off" required>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn" id="search-btn" data-t="F2_BUTTON_SEARCH">Look for matches</button>
+          </div>
+        </form>
+
+        <div id="f2-state" data-state="empty"></div>
+      </section>
+
+      <section id="results" class="stack" aria-labelledby="f3-title" hidden>
+        <h2 id="f3-title" data-t="F3_TITLE">Possible matches</h2>
+        <div class="banner banner-info"><p data-t="F3_BANNER">These are possible matches, not a confirmation. Contact an owner to check.</p></div>
+        <div class="banner banner-warn"><p data-t="SCAM_NOTICE">Balik Rumah never charges to return a pet. Don't pay anyone who asks for money.</p></div>
+
+        <div id="f3-state" data-state="empty"></div>
+        <p id="filter" class="small muted"></p>
+
+        <ol id="cards" class="plain-list stack"></ol>
+          <div id="only-demo" hidden></div>
+        <p id="no-cards" class="muted" data-t="F3_NO_CARDS" hidden>No registered pet is in this list yet. You can register the animal you found, so owners can find it later.</p>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-plain" id="none-btn" data-t="F3_BUTTON_NONE">None of these, register the animal I found</button>
+          <button type="button" class="btn btn-plain" id="nocolour-btn" data-t="F3_BUTTON_NO_COLOUR">Search again without colour</button>
+        </div>
+
+        <div id="notice" class="stack-s"></div>
+      </section>
+      <div id="erase" hidden></div>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap stack-s">
+      <p data-t="FOOTER_DEMO">Demonstration. All payments are simulated and all shelters are fictional.</p>
+    </div>
+  </footer>
+
+  <script src="js/embedder.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages/widget.js"></script>
+</body>
+</html>

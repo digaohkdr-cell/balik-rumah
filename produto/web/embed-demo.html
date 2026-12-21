@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Corner Pet Supply (fictional demo site)</title>
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <a class="btn btn-plain btn-auto skip-link" href="#main">Skip to content</a>
+
+  <!-- Fictional host site. It is not a real shop and it imitates no existing brand.
+       It shows how a partner page can place the Balik Rumah widget (widget.html) in an iframe. -->
+  <header class="site-head">
+    <div class="wrap">
+      <p class="brand"><span>Corner Pet Supply</span></p>
+      <nav aria-label="Shop">
+        <ul class="site-nav">
+          <li><a href="#main">Food</a></li>
+          <li><a href="#main">Toys</a></li>
+          <li><a href="#main">Beds</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="wrap wrap-wide stack">
+      <h1>Pet supplies</h1>
+      <p class="lede">A fictional shop. Its products and prices are made up for this demonstration.</p>
+
+      <div class="banner banner-info">
+        <p>Demonstration page. The box below is the Balik Rumah widget, loaded from its own address.</p>
+      </div>
+
+      <section class="stack-s" aria-labelledby="widget-title">
+        <h2 id="widget-title">Found a pet nearby?</h2>
+        <p class="small muted">The widget is a separate page embedded in an iframe. Its results are public: no account data is shown in it.</p>
+        <iframe src="widget.html" title="Found a pet? Balik Rumah widget (demo)" width="100%" height="640" loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+      </section>
+
+      <section class="stack-s" aria-labelledby="code-title">
+        <h2 id="code-title">How a partner would place it</h2>
+        <p class="small">Copy this snippet into a page on the same host as the widget. Use width 100% on phones; the widget needs at least 320 px.</p>
+        <pre class="small"><code>&lt;iframe
+src="widget.html"
+title="Balik Rumah widget"
+width="100%" height="640"
+loading="lazy"
+sandbox="allow-scripts allow-same-origin
+allow-forms allow-popups
+allow-popups-to-escape-sandbox"&gt;&lt;/iframe&gt;</code></pre>
+        <p class="small muted">Shelter Supporter and the panel are not part of the widget. Use the main site for them.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap stack-s">
+      <p>Corner Pet Supply is a fictional shop made for a demonstration. Demonstration only.</p>
+    </div>
+  </footer>
+</body>
+</html>

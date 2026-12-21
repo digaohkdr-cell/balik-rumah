@@ -1,0 +1,10 @@
+{
+  "hosting": {
+    "site": "YOUR_FIREBASE_SITE",
+    "public": "publico",
+    "ignore": ["firebase.json", "**/.*"],
+    "rewrites": [
+      { "source": "**", "run": { "serviceId": "YOUR_CLOUD_RUN_SERVICE", "region": "us-central1" } }
+    ]
+  }
+}
