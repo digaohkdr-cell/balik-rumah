@@ -228,15 +228,21 @@ BR.ui.init().then(function () {
 
   /* Same photo, same sighting, no colour filter (N8). */
   noColour.addEventListener('click', function () {
-    if (!current) return;
+    if (!current || busy) return;
+    busy = true;
+    refreshButtons();
+    var id = current.sightingId;
     BR.ui.clear(cards);
     BR.ui.setState(stateF3, 'loading', { text: t('F3_LOADING') });
-    BR.api.searchAgain(current.sightingId, null).then(function (r) {
+    BR.api.searchAgain(id, null).then(function (r) {
       showResults(r.candidates || [], r.filter_used);
     }, function (err) {
       var code = err && err.code;
       var text = (code === 'RATE_LIMIT' || code === 'NETWORK') ? BR.ui.errorText(err) : t('F3_ERROR');
       BR.ui.setState(stateF3, 'error', { text: text });
+    }).then(function () {
+      busy = false;
+      refreshButtons();
     });
   });
 

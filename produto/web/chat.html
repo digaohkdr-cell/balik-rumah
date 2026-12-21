@@ -53,7 +53,7 @@
 
           <div class="pair" id="pair" hidden>
             <figure><img id="img-found" alt="" width="256" height="256"><figcaption id="cap-found"></figcaption></figure>
-            <figure><img id="img-pet" alt="" width="256" height="256"><figcaption data-t="F4_PHOTO_PET">Registered pet</figcaption></figure>
+            <figure><img id="img-pet" alt="Photo of the registered pet" width="256" height="256"><figcaption data-t="F4_PHOTO_PET">Registered pet</figcaption></figure>
           </div>
           <p class="small muted" data-t="F4_COMPARE">Look at both photos before you decide. Only people can confirm.</p>
 
@@ -91,7 +91,7 @@
 
           <div id="messages-wrap" class="stack-s">
             <p id="messages-empty" class="muted" data-t="F4_EMPTY" hidden>Say hello. Keep personal details out of this chat.</p>
-            <ol id="messages" class="chat"></ol>
+            <ol id="messages" class="chat" aria-live="polite"></ol>
           </div>
 
           <form id="msg-form" class="stack-s">

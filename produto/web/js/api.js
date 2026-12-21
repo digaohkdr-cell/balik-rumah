@@ -78,7 +78,8 @@
         }
         return data;
       });
-    }, function () {
+    }).catch(function (e) {
+      if (e instanceof ApiError) throw e;
       cleanup();
       if (userAborted) throw new ApiError('ABORTED');
       if (timedOut) throw new ApiError(opts.timeoutCode || 'NETWORK');
@@ -131,8 +132,10 @@
     readFragment: function () {
       var out = {};
       String(location.hash || '').replace(/^#/, '').split('&').forEach(function (pair) {
-        var i = pair.indexOf('=');
-        if (i > 0) out[decodeURIComponent(pair.slice(0, i))] = decodeURIComponent(pair.slice(i + 1));
+        try {
+          var i = pair.indexOf('=');
+          if (i > 0) out[decodeURIComponent(pair.slice(0, i))] = decodeURIComponent(pair.slice(i + 1));
+        } catch (e) { /* malformed % escape: skip this pair only */ }
       });
       return out;
     }

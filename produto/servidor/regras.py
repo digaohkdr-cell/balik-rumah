@@ -26,6 +26,19 @@ def invalido(campo, motivo="invalid"):
     return ErroApi(422, "INVALID", {"field": campo, "reason": motivo})
 
 
+_BIDI = frozenset(range(0x202A, 0x202F)) | frozenset(range(0x2066, 0x206A))
+
+
+def tem_controle_ou_bidi(texto: str, quebra_ok: bool = False) -> bool:
+    """Caractere de controle (categoria Cc; a quebra de linha passa se quebra_ok) ou de controle bidirecional."""
+    for ch in texto:
+        if ch == "\n" and quebra_ok:
+            continue
+        if unicodedata.category(ch) == "Cc" or ord(ch) in _BIDI:
+            return True
+    return False
+
+
 def normalizar_sinal(texto) -> str:
     """NFKD, sem acentos, minúsculas, espaços repetidos reduzidos a um, sem espaço nas pontas."""
     if not isinstance(texto, str):
@@ -55,6 +68,8 @@ def validar_area(valor) -> str:
     a = " ".join(valor.split())
     if not (1 <= len(a) <= LIMITES["area_chars"]) or re.search(r"\d", a):
         raise invalido("area")
+    if tem_controle_ou_bidi(a):
+        raise invalido("area", "control")
     return a
 
 
@@ -66,6 +81,8 @@ def validar_nome(valor):
     n = " ".join(valor.split())
     if len(n) > LIMITES["nome_chars"]:
         raise invalido("name")
+    if tem_controle_ou_bidi(n):
+        raise invalido("name", "control")
     return n or None
 
 
@@ -93,6 +110,8 @@ def validar_mensagem(valor) -> str:
     t = valor.strip()
     if not (1 <= len(t) <= LIMITES["mensagem_chars"]):
         raise invalido("text")
+    if tem_controle_ou_bidi(t, quebra_ok=True):
+        raise invalido("text", "control")
     if conta_digitos(t) >= LIMITES["digitos_bloqueio"]:
         raise ErroApi(422, "CONTACT_DETAILS", {})
     return t

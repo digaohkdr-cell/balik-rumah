@@ -19,6 +19,7 @@
   var loading = false;
   var pollTimer = null;
   var last = null;
+  var erased = false;
 
   if (threadId) {
     try {
@@ -83,8 +84,9 @@
     });
   }
 
+  var reloadAfter = false;
   function loadThread(first) {
-    if (loading) return;
+    if (loading) { reloadAfter = true; return; }
     loading = true;
     var box = $('state');
     if (first) ui.setState(box, 'loading');
@@ -94,15 +96,18 @@
       /* A good read clears an earlier error box (a failed send, for example). */
       if (first || box.dataset.state === 'error') ui.setState(box, 'success');
       render(d);
+      if (reloadAfter) { reloadAfter = false; loadThread(false); }
     }, function (err) {
       loading = false;
       if (first || !last) errorInto(box, err, function () { loadThread(true); });
+      if (reloadAfter) { reloadAfter = false; loadThread(false); }
     });
   }
 
   function fmtDate(iso) { return iso ? ui.formatDate(iso) : ''; }
 
   function render(d) {
+    if (erased) return;
     var owner = d.role === 'owner';
     var pending = d.state === 'pending_owner';
     var closed = d.state === 'closed';
@@ -135,13 +140,14 @@
     if (finderMode) {
       var link = new URL(api.finder.chatLink(threadId, token), location.href).href;
       $('finder-link').href = link;
-      if (!$('erase').firstChild) {
+      if (!$('erase').firstChild && d.sighting && d.sighting.thumb_url) {
         /* /media/<sighting id>.jpg */
         var sightingId = d.sighting.thumb_url.split('/').pop().replace('.jpg', '');
         $('erase').appendChild(ui.eraseButton({
           label: 'ERASE_FOUND', confirm: 'ERASE_FOUND_CHAT_CONFIRM',
           run: function () { return api.eraseSighting(sightingId, token); },
           done: function () {
+            erased = true;
             clearInterval(pollTimer);
             $('thread-body').hidden = true;
             ui.setState($('state'), 'success', { node: ui.banner('ok', t('ERASE_DONE')) });
@@ -224,7 +230,7 @@
     }, function (err) {
       $('mark-btn').disabled = false;
       if (err && err.code === 'INVALID') {
-        ui.fieldError(input, t('F1_HINT_SECRET'));
+        ui.fieldError(input, t('FIELD_INVALID'));
         actionError({ code: 'UNKNOWN' });
         return;
       }

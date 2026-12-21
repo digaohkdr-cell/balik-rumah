@@ -62,7 +62,6 @@ main { padding: 20px 0 40px; }
 .stack > * + * { margin-top: var(--gap); }
 .stack-s > * + * { margin-top: 8px; }
 .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.row > .grow { flex: 1 1 160px; min-width: 0; }
 
 .site-head { border-bottom: var(--line); background: var(--card); }
 .site-head .wrap { max-width: 760px; padding-top: 10px; padding-bottom: 6px; }
@@ -193,7 +192,6 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .state-loading { border-style: solid; border-color: var(--ink); background: var(--card); }
 .progress { height: 10px; border: var(--line); border-radius: 2px; background: var(--card); overflow: hidden; margin: 12px 0; }
 .progress > i { display: block; height: 100%; width: 40%; background: var(--teal); animation: slide 1.4s linear infinite; }
-.progress > i[data-fixed] { animation: none; }
 @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 @media (prefers-reduced-motion: reduce) {
   .progress > i { animation: none; width: 100%; opacity: 0.55; }
@@ -223,7 +221,6 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .msg { max-width: 86%; padding: 8px 12px; border: var(--line); border-radius: var(--radius); background: var(--card); }
 .msg .who { display: block; font-size: 0.82rem; font-weight: 700; color: var(--muted); }
 .msg-mine { align-self: flex-end; background: var(--sand); }
-.msg-system { align-self: center; max-width: 100%; border-style: dashed; text-align: center; font-size: 0.94rem; }
 
 /* ---------- receipt (transparency panel) ---------- */
 .receipt { background: var(--card); border: var(--line); border-radius: var(--radius); padding: 16px 14px; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 0.94rem; }
@@ -231,19 +228,15 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .receipt dl { margin: 0; }
 .receipt .line { display: flex; align-items: baseline; gap: 6px; margin: 6px 0; }
 .receipt .line dt { flex: 0 1 auto; }
-.receipt .line dd { margin: 0; flex: none; text-align: right; white-space: nowrap; }
+.receipt .line dd { margin: 0; flex: none; text-align: right; white-space: nowrap; order: 2; }
 .receipt .line::after { content: ""; order: 1; flex: 1 1 12px; min-width: 12px; border-bottom: 2px dotted var(--muted); transform: translateY(-4px); }
-.receipt .line dd { order: 2; }
 .receipt .total { border-top: 4px double var(--ink); margin-top: 10px; padding-top: 8px; font-weight: 700; }
-.receipt .sub { padding-left: 14px; color: var(--muted); }
-.receipt hr { border: 0; border-top: 2px dashed var(--ink); margin: 12px 0; }
 
 /* ---------- lists ---------- */
 .plain-list { margin: 0; padding: 0; list-style: none; }
 .tick-list { margin: 0; padding: 0; list-style: none; }
 .tick-list li { padding-left: 26px; position: relative; margin: 6px 0; }
 .tick-list li::before { content: "\2713"; position: absolute; left: 0; font-weight: 700; color: var(--teal); }
-hr.rule { border: 0; border-top: var(--line); margin: var(--gap) 0; }
 
 /* ---------- narrow embed (widget.html) ---------- */
 body.embed { background: var(--card); }
@@ -264,7 +257,6 @@ body.embed main { padding: 12px 0; }
 /* ---------- entry page ---------- */
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; }
 .pair figure { margin: 0; }
-.pair[hidden] { display: none; }
 .pair img { object-fit: contain; background: var(--sand); width: 100%; height: auto; aspect-ratio: 1 / 1; display: block; border: var(--line); border-radius: var(--radius); }
 .pair figcaption { margin-top: 6px; font-size: 0.88rem; font-weight: 600; }
 .link-row { display: grid; gap: 12px; }

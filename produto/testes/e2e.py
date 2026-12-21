@@ -241,7 +241,8 @@ class Servidor:
             texto = Path(self.log).read_text(encoding="utf-8", errors="replace")
         except OSError:
             return []
-        return [l for l in texto.splitlines() if "Traceback" in l or "Error" in l][:MAX_FALHAS_LOG]
+        return [l for l in texto.splitlines()
+                if "Traceback" in l or "Error" in l or "ERRO: armazém" in l][:MAX_FALHAS_LOG]
 
 
 def semear(banco, midia):
@@ -460,7 +461,8 @@ def verificacoes_http_paginas(cli):
     # recursos locais respondem 200 pelo servidor
     faltam = []
     for rel in sorted(ESTATICO.get("refs_locais_lista", [])):
-        if rel.startswith("/") or rel.startswith("#"):
+        rel = rel.lstrip("/")
+        if not rel or rel.startswith("#"):
             continue
         r = cli.get("/" + rel)
         if r.status != 200:
@@ -670,6 +672,7 @@ def jornada_principal(srv, midia, tmp):
     chk("sinal", "quem achou nunca confirma (403)", finder_confirma.status == 403, finder_confirma.status)
 
     # relógio: reinício com BR_NOW 25 h à frente, mesmo banco (a trava de 24 h passa)
+    ESTATICO["erros_log_fase1"] = srv.trechos_erro()
     srv.parar()
     srv.agora = agora_mais(25)
     srv.log = str(tmp / "srv_fase2.log")
@@ -1081,6 +1084,7 @@ def rajada(tmp):
                        cab={"X-Finder-Token": busca.json["finder_token"]}) if cand else None
         tid = (tr.json or {}).get("thread_id") if tr is not None else None
         chk(G, "conversa aberta para limpeza por prazo (201)", tid is not None, tr.status if tr is not None else None)
+        ESTATICO["erros_log_rajada_fase1"] = srv.trechos_erro()
         srv.parar()
         srv.agora = agora_mais(24 * 100)
         srv.subir()
@@ -1124,6 +1128,9 @@ def escrever_resultado(agora_t, fim_t):
     linhas.append("\n## Rajada\n")
     linhas.append(f"- Resultado: {json.dumps(ESTATICO.get('rajada', {}), ensure_ascii=False)}")
     linhas.append(f"- Valores de retry_after_s vistos: {ESTATICO.get('rajada_retry_after_s')}")
+    linhas.append("\n## Server log error lines (per phase)\n")
+    for chave in ("erros_log_fase1", "erros_log_fase2", "erros_log_rajada_fase1", "erros_log_rajada"):
+        linhas.append(f"- {chave}: {ESTATICO.get(chave, 'not read')}")
     linhas.append("\n## Estático\n")
     linhas.append(f"- Chaves de textos.json: {ESTATICO.get('chaves_textos')}; usadas em html: "
                   f"{ESTATICO.get('chaves_html')}; em js: {ESTATICO.get('chaves_js')}")
@@ -1161,7 +1168,8 @@ def main():
         jornada_principal(srv, midia, tmp)
         print("== 4. casos de borda", flush=True)
         casos_de_borda(srv, midia)
-        erros_log = srv.trechos_erro()
+        ESTATICO["erros_log_fase2"] = srv.trechos_erro()
+        erros_log = ESTATICO.get("erros_log_fase1", []) + ESTATICO["erros_log_fase2"]
         chk("log", "log do servidor sem traceback durante a jornada", not erros_log, erros_log)
     except Exception as ex:  # noqa: BLE001
         import traceback

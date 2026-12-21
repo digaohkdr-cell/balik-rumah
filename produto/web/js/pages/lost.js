@@ -61,9 +61,11 @@ BR.ui.init().then(function () {
       pets.forEach(function (p) { if (p.pet_id === wanted) keep = p.pet_id; });
       if (keep) select.value = keep;
       render();
+      return true;
     }, function (err) {
       if (err.status === 401) return empty();
       BR.ui.setState(state, 'error', { text: BR.ui.errorText(err), onRetry: load });
+      return false;
     });
   }
 
@@ -143,7 +145,8 @@ BR.ui.init().then(function () {
     BR.ui.setState(state, 'loading', { text: t('F5_LOADING') });
     BR.api.markLost(p.pet_id).then(function (r) {
       var alert = (r && r.alert) || {};
-      return load().then(function () {
+      return load().then(function (ok) {
+        if (ok === false) return;
         if (alert.queued) {
           BR.ui.setState(state, 'error', { text: t('F5_ERROR') });
         } else {
@@ -170,7 +173,8 @@ BR.ui.init().then(function () {
     setBusy(true);
     BR.ui.setState(state, 'loading', { text: t('COMMON_LOADING') });
     BR.api.markFound(p.pet_id).then(function () {
-      return load().then(function () {
+      return load().then(function (ok) {
+        if (ok === false) return;
         BR.ui.setState(state, 'success', { node: [
           BR.ui.banner('ok', t('F5_FOUND_OK')),
           BR.ui.supportInvite(p.name || '', function () { /* "Not now": closes without asking again */ })

@@ -16,6 +16,7 @@
   var filterUsed = null;
   var samples = null;
   var sampleIdx = 0;
+  var searching = false;   // a "search without colour" request is in flight
 
   function searchError(err) {
     var code = err && err.code;
@@ -94,6 +95,7 @@
 
   /* "None of these": registers the animal as listed (N14). */
   function listAnimal() {
+    if (!sighting) return;
     var btn = $('none-btn');
     btn.disabled = true;
     api.listSighting(sighting.sighting_id, sighting.finder_token).then(function () {
@@ -106,13 +108,16 @@
 
   /* Same photo, same area and species; the colour filter is dropped (N8). */
   function searchWithoutColour() {
-    if (!sighting) return;
+    if (!sighting || searching) return;
+    searching = true;
     var box = $('f3-state');
     ui.setState(box, 'loading');
     api.searchAgain(sighting.sighting_id, null, sighting.finder_token).then(function (r) {
+      searching = false;
       ui.setState(box, 'success');
       showCards(r.candidates, r.filter_used);
     }, function (err) {
+      searching = false;
       ui.setState(box, 'error', { text: searchError(err) });
     });
   }
@@ -123,12 +128,12 @@
     var box = $('f2-state');
     var area = $('area');
     var ids = photo.uploadIds();
-    if (photo.isBusy()) return;
+    if (photo.isBusy() || searching) return;
     if (ids.length !== 1) {
       ui.setState(box, 'empty', { text: t('F2_EMPTY') });
       return;
     }
-    var value = area.value.trim();
+    var value = area.value.replace(/\s+/g, ' ').trim();
     if (!value || /\d/.test(value)) {
       ui.fieldError(area, t('FIELD_AREA_HINT'));
       area.focus();

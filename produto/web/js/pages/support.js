@@ -14,7 +14,7 @@
   }
 
   function errorInto(err) {
-    ui.setState($('state'), 'error', { text: message(err), onRetry: refresh });
+    ui.setState($('state'), 'error', { text: message(err), onRetry: start });
   }
 
   /* Shelter list from the server config (fictional demo names). */
@@ -131,13 +131,16 @@
     });
   }
 
+  /* Retry reloads the shelter list too, not only the owner state. */
+  function start() {
+    return fillShelters().then(refresh, errorInto);
+  }
+
   ui.init().then(function () {
     document.title = t('F6_TITLE') + ' - Balik Rumah';
     $('form').addEventListener('submit', subscribe);
     $('cancel-btn').addEventListener('click', cancel);
     prefillDedication();
-    fillShelters().then(refresh, function (err) {
-      errorInto(err);
-    });
+    start();
   });
 })();

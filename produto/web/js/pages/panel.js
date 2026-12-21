@@ -10,9 +10,12 @@
 
   function $(id) { return document.getElementById(id); }
 
+  var seq = 0;
   function load(month) {
+    var mine = ++seq;
     ui.setState($('state'), 'loading', { text: t('F7_LOADING') });
-    api.panel(month || null).then(render, function (err) {
+    api.panel(month || null).then(function (d) { if (mine === seq) render(d); }, function (err) {
+      if (mine !== seq) return;
       $('receipt-box').hidden = true;
       ui.setState($('state'), 'error', {
         text: (err && (err.code === 'NETWORK' || err.code === 'RATE_LIMIT')) ? ui.errorText(err) : t('F7_ERROR'),

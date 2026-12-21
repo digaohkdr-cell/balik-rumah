@@ -323,8 +323,9 @@ def _limitar(ctx, p, acao, limite):
     chave = ctx.chave_ip(p.ip)
     agora = ctx.agora()
     with ctx.banco.tx() as c:
-        linhas = c.execute("SELECT at FROM rate_event WHERE key_hash=? AND action=? AND at>? ORDER BY at",
-                           (chave, acao, C.iso(agora - timedelta(hours=1)))).fetchall()
+        linhas = c.execute("SELECT at FROM rate_event WHERE key_hash=? AND action=? AND at>? ORDER BY at LIMIT ?",
+                           (chave, acao, C.iso(agora - timedelta(hours=1)), limite)).fetchall()
+        # LIMIT com ORDER BY at ascendente mantém as linhas mais antigas: linhas[0] e a contagem até o teto não mudam.
         if len(linhas) >= limite:
             antigo = C.parse_iso(linhas[0]["at"])
             espera = max(1, int((antigo + timedelta(hours=1) - agora).total_seconds()))
@@ -438,12 +439,16 @@ def papel_conversa(c, p, agora, t):
     raise ErroApi(403, "FORBIDDEN", {})
 
 
+def _url_midia(id_):
+    return f"/media/{id_}.jpg" if id_ else None
+
+
 def _cartao_pet(c, pet, foto_id=None):
     if foto_id is None:
         f = c.execute("SELECT photo_id FROM pet_photo WHERE pet_id=? ORDER BY created_at, photo_id LIMIT 1",
                       (pet["pet_id"],)).fetchone()
         foto_id = f["photo_id"] if f else None
-    return {"pet_id": pet["pet_id"], "thumb_url": f"/media/{foto_id}.jpg" if foto_id else None,
+    return {"pet_id": pet["pet_id"], "thumb_url": _url_midia(foto_id),
             "species": pet["species"], "main_color": pet["main_color"], "area": pet["area"],
             "status": pet["status"], "is_demo": bool(pet["is_demo"])}
 
@@ -455,7 +460,7 @@ def _pet_dono(c, pet):
     alerta = c.execute("SELECT sent_at FROM alert WHERE pet_id=? ORDER BY sent_at DESC LIMIT 1", (pid,)).fetchone()
     out = {"pet_id": pid, "name": pet["name"], "species": pet["species"], "main_color": pet["main_color"],
            "area": pet["area"], "status": pet["status"],
-           "photos": [f"/media/{f['photo_id']}.jpg" for f in fotos],
+           "photos": [_url_midia(f['photo_id']) for f in fotos],
            "created_at": pet["created_at"], "open_threads": abertas}
     if alerta:
         out["alert"] = {"sent_at": alerta["sent_at"]}
@@ -463,7 +468,7 @@ def _pet_dono(c, pet):
 
 
 def _cartao_achado(s):
-    return {"sighting_id": s["sighting_id"], "thumb_url": f"/media/{s['sighting_id']}.jpg",
+    return {"sighting_id": s["sighting_id"], "thumb_url": _url_midia(s["sighting_id"]),
             "species": s["species"], "area": s["area"], "created_at": s["created_at"]}
 
 
@@ -560,12 +565,13 @@ def _vetor_do_cliente(obj):
         raise invalido("embedding")
     if not (np.isfinite(animal).all() and np.isfinite(orig).all()):
         raise invalido("embedding")
-    if not (0.99 <= np.linalg.norm(animal) <= 1.01 and 0.99 <= np.linalg.norm(orig) <= 1.01):
+    na, no = np.linalg.norm(animal), np.linalg.norm(orig)
+    if not (0.99 <= na <= 1.01 and 0.99 <= no <= 1.01):
         raise invalido("embedding")
     if not isinstance(dh_txt, str) or len(dh_txt) != 64 or set(dh_txt) - {"0", "1"} or not (0 <= area <= 1):
         raise invalido("embedding")
-    return Embedding(animal=(animal / np.linalg.norm(animal)).astype(np.float32),
-                     orig=(orig / np.linalg.norm(orig)).astype(np.float32),
+    return Embedding(animal=(animal / na).astype(np.float32),
+                     orig=(orig / no).astype(np.float32),
                      dh=np.array([ch == "1" for ch in dh_txt], dtype=bool), area=area)
 
 
@@ -902,7 +908,7 @@ def h_avisos(ctx, p, _):
     agora = ctx.agora()
     with ctx.banco.tx() as c:
         d = exigir_dono(c, p, agora)
-        linhas = c.execute("SELECT n.alert_id, a.area, a.sent_at, a.pet_id FROM notice n"
+        linhas = c.execute("SELECT n.notice_id, n.alert_id, a.area, a.sent_at, a.pet_id FROM notice n"
                            " JOIN alert a ON a.alert_id = n.alert_id WHERE n.owner_id=?"
                            " ORDER BY a.sent_at DESC LIMIT 50", (d,)).fetchall()
         out = []
@@ -911,7 +917,11 @@ def h_avisos(ctx, p, _):
             if pet is not None:
                 out.append({"alert_id": l["alert_id"], "area": l["area"], "sent_at": l["sent_at"],
                             "pet": _cartao_pet(c, pet)})
-        c.execute("UPDATE notice SET read_at=? WHERE owner_id=? AND read_at IS NULL", (C.iso(agora), d))
+        # Marca como lidos só os avisos devolvidos pela consulta (inclusive os de pet já apagado), não todos os do dono.
+        ids = [l["notice_id"] for l in linhas]
+        if ids:
+            c.execute("UPDATE notice SET read_at=? WHERE read_at IS NULL AND notice_id IN (%s)" % ",".join("?" * len(ids)),
+                      [C.iso(agora)] + ids)
         return 200, {"notices": out}
 
 
@@ -1267,8 +1277,12 @@ def h_amostra(ctx, p, prm):
     arq = prm[0]
     if arq not in ctx.amostras:
         raise ErroApi(404, "NOT_FOUND", {})
-    with open(os.path.join(ctx.cfg.amostras_dir, arq), "rb") as f:
-        return 200, Binario(f.read(), "image/jpeg", "public, max-age=3600")
+    try:
+        with open(os.path.join(ctx.cfg.amostras_dir, arq), "rb") as f:
+            dados = f.read()
+    except OSError:
+        raise ErroApi(404, "NOT_FOUND", {})
+    return 200, Binario(dados, "image/jpeg", "public, max-age=3600")
 
 
 ID = r"([A-Za-z0-9_-]{6,64})"
@@ -1417,7 +1431,7 @@ class Manipulador(BaseHTTPRequestHandler):
         if not host or origem not in aceitas:
             raise ErroApi(403, "FORBIDDEN_ORIGIN", {})
         cl = self.headers.get("Content-Length")
-        if cl is None or not cl.isdigit():
+        if cl is None or not (cl.isascii() and cl.isdigit()):
             raise ErroApi(411, "LENGTH_REQUIRED", {})
         n = int(cl)
         if n > (LIM["corpo_bytes"] if foto else C.CORPO_COMUM_BYTES):
@@ -1572,7 +1586,11 @@ class Servidor(ThreadingHTTPServer):
 
     def __init__(self, cfg):
         self.ctx = Contexto(cfg)
-        super().__init__((cfg.host, cfg.porta), Manipulador)
+        try:
+            super().__init__((cfg.host, cfg.porta), Manipulador)
+        except BaseException:
+            self.ctx.fechar()
+            raise
 
 
 def criar_servidor(cfg):

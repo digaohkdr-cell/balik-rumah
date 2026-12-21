@@ -12,7 +12,7 @@ import shutil
 import sys
 import tempfile
 import threading
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 
 SERVIDOR = os.path.dirname(os.path.abspath(__file__))
 DEMO = os.path.normpath(os.path.join(SERVIDOR, "..", "demo"))
@@ -508,7 +508,6 @@ def main():
            "conversa aberta, mensagens e data de cadastro depois da confirmação")
         ok(vazamento(o) == [], "conversa: sem campos proibidos")
         # limite de 3 conversas por achado: t1 + 2 abertas com outros candidatos
-        ids_cand = []
         s, o, _ = fin.req("POST", f"/api/sightings/{sid}/search", {"main_color": None}, cabs=achou_h)
         ids_cand = [x["pet_id"] for x in o["candidates"]]
         for pid in [x for x in ids_cand if x != pet_a1][:2]:

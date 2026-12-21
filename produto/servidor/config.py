@@ -141,7 +141,7 @@ def origem_publica_valida(valor: str) -> str:
 def carregar_config(env=None, **sobrescrever) -> Config:
     e = os.environ if env is None else env
     cfg = Config(
-        host=e.get("BR_HOST", "127.0.0.1"),          # 0.0.0.0 só por esta variável explícita
+        host=e.get("BR_HOST", "").strip() or "127.0.0.1",          # 0.0.0.0 só por esta variável explícita
         porta=int(e.get("PORT") or e.get("BR_PORT") or "8787"),
         db_path=e.get("BR_DB", os.path.join(DADOS_DIR, "app.db")),
         media_dir=e.get("BR_MEDIA", os.path.join(DADOS_DIR, "media")),
@@ -149,7 +149,7 @@ def carregar_config(env=None, **sobrescrever) -> Config:
         pipeline_dir=e.get("BR_PIPELINE_DIR", PIPELINE_PADRAO),
         embedder=e.get("BR_EMBEDDER", "onnx"),
         aceitar_vetor_cliente=e.get("BR_ACCEPT_CLIENT_VECTORS", "0") == "1",
-        hospedagem_sen=int(e.get("BR_HOSTING_SEN", "2000")),
+        hospedagem_sen=int(e.get("BR_HOSTING_SEN") or "2000"),
         agora_fixa=e.get("BR_NOW") or None,
         timeout_modelo_s=50.0,
         amostras_dir=os.path.join(SINTETICO_DIR, "fotos"),

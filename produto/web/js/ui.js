@@ -13,7 +13,7 @@
     LOADING_GENERIC: 'Working on it...',
     CANCEL: 'Cancel',
     RETRY: 'Try again',
-    EDGE_3: 'This file can\'t be used. Please send a JPG, PNG or WebP photo under 10 MB.',
+    EDGE_3: 'This file can\'t be used. Send a JPEG, PNG or WebP photo of up to 10 MB.',
     EDGE_6: 'Connection lost. Nothing was saved. Your details are still here. Try again when you\'re online.',
     PHOTO_ADD: 'Add a photo',
     PHOTO_REMOVE: 'Remove photo {n}',
@@ -31,7 +31,8 @@
     CARD_COLOUR: 'Main colour',
     CARD_AREA: 'Area',
     CARD_RANK: 'Possible match {n} of {total}',
-    CARD_PHOTO_ALT: 'Photo of a registered {species}, {colour}, {area}'
+    CARD_PHOTO_ALT: 'Photo of a registered {species}, {colour}, {area}',
+    CARD_PHOTO_ALT_NO_COLOUR: 'Photo of a registered {species}, {area}'
   };
 
   var COLOURS = { 1: 'Black', 2: 'Brown', 3: 'Golden', 4: 'Yellow', 5: 'Cream', 6: 'Gray', 7: 'White' };
@@ -283,10 +284,13 @@
       ]),
       el('div', { class: 'row' }, [statusTag(card.status), card.is_demo ? stamp('SYNTHETIC_BADGE') : null])
     ]);
+    var alt = colour
+      ? t('CARD_PHOTO_ALT', { species: species.toLowerCase(), colour: colour.toLowerCase(), area: card.area })
+      : t('CARD_PHOTO_ALT_NO_COLOUR', { species: species.toLowerCase(), area: card.area });
     var body = el('div', { class: 'body candidate' }, [
       el('img', {
         class: 'photo', src: card.thumb_url, loading: 'lazy', width: '256', height: '256',
-        alt: t('CARD_PHOTO_ALT', { species: species.toLowerCase(), colour: colour.toLowerCase(), area: card.area })
+        alt: alt
       }),
       info
     ]);
@@ -334,7 +338,6 @@
     function changed() { render(); if (opts.onChange) opts.onChange(api); }
 
     function addBlob(blob) {
-      clear(message);
       if (items.length >= max) {
         message.appendChild(banner('warn', t('PHOTO_LIMIT_HINT', { max: max })));
         return;
@@ -393,7 +396,7 @@
       isBusy: function () { return items.some(function (i) { return i.status === 'uploading'; }); },
       hasErrors: function () { return items.some(function (i) { return i.status === 'error'; }); },
       count: function () { return items.length; },
-      addBlob: addBlob,
+      addBlob: function (blob) { clear(message); addBlob(blob); },
       cancelAll: function () { items.forEach(function (i) { if (i.status === 'uploading') i.ctrl.abort(); }); },
       reset: function () {
         items.forEach(function (i) { i.ctrl.abort(); URL.revokeObjectURL(i.url); });

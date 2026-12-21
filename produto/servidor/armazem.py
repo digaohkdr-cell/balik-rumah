@@ -355,7 +355,11 @@ class Armazem:
                     self.geracao = self.gcs.gravar(OBJETO_BANCO, dados, "application/octet-stream", self.geracao)
                 except Precondicao:
                     self.pendente = True
-                    self._recarregar()
+                    try:
+                        self._recarregar()
+                    except ErroArmazem:
+                        self._falhou_em = time.monotonic()
+                        raise
                     raise Conflito() from None
                 except ErroArmazem:
                     self.pendente, self._falhou_em = True, time.monotonic()

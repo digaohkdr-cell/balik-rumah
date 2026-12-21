@@ -189,6 +189,7 @@
   "CARD_AREA": "Area",
   "CARD_RANK": "Possible match {n} of {total}",
   "CARD_PHOTO_ALT": "Photo of a registered {species}, {colour}, {area}",
+  "CARD_PHOTO_ALT_NO_COLOUR": "Photo of a registered {species}, {area}",
   "NETWORK": "Connection lost. Nothing was saved. Your details are still here. Try again when you're online.",
   "ABORTED": "Sending was cancelled. Nothing was saved.",
   "MODEL_TIMEOUT": "Still preparing the photo. This can take a while on slow phones. You can keep waiting or cancel. If it takes more than 60 seconds, try again.",

@@ -54,7 +54,11 @@ class Banco:
                 cur.execute("ROLLBACK")
                 raise
             else:
-                cur.execute("COMMIT")
+                try:
+                    cur.execute("COMMIT")
+                except BaseException:
+                    cur.execute("ROLLBACK")
+                    raise
                 if self.con.total_changes != antes:
                     self.versao += 1
                     self._pedido.marca = (self.epoca, self.versao)

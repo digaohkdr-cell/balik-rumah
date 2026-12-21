@@ -84,7 +84,8 @@ BR.ui.init().then(function () {
       .catch(function (err) {
         BR.ui.setState(state, 'error', { text: BR.ui.errorText(err) });
         if (err && err.code === 'INVALID' && err.detail && err.detail.field) {
-          var target = fieldTargets()[err.detail.field];
+          var fields = fieldTargets();
+          var target = Object.prototype.hasOwnProperty.call(fields, err.detail.field) ? fields[err.detail.field] : null;
           if (target) BR.ui.fieldError(target, t('FIELD_INVALID'));
         }
       })
@@ -148,17 +149,22 @@ BR.ui.init().then(function () {
 
     var picker = null;
     var pickerBox = el('div');
+    var savingPhotos = false;
     var savePhotos = el('button', {
       type: 'button', class: 'btn btn-auto', text: t('F1_BUTTON_SAVE_PHOTOS'),
       onclick: function () {
-        if (!picker) return;
+        if (!picker || savingPhotos) return;
         if (picker.isBusy() || picker.hasErrors() || picker.uploadIds().length === 0) {
           BR.ui.setState(petsBox, 'error', { text: t('F1_PHOTO_FIX') });
           return;
         }
+        savingPhotos = true;
+        savePhotos.disabled = true;
         BR.api.addPetPhotos(p.pet_id, picker.uploadIds()).then(function () {
           return loadPets();
         }, function (err) {
+          savingPhotos = false;
+          savePhotos.disabled = false;
           BR.ui.setState(petsBox, 'error', { text: BR.ui.errorText(err) });
         });
       }
@@ -202,7 +208,7 @@ BR.ui.init().then(function () {
   /* Area suggestions: areas already used by lost pets (public list). On error there are no suggestions. */
   BR.api.lostList().then(function (r) {
     var list = document.getElementById('areas');
-    var seen = {};
+    var seen = Object.create(null);
     ((r && r.pets) || []).forEach(function (p) {
       if (!seen[p.area]) {
         seen[p.area] = true;
