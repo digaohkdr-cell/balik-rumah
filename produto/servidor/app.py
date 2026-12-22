@@ -727,6 +727,15 @@ def _gravar_fotos(c, pid, ups, agora_s):
         c.execute("DELETE FROM upload WHERE upload_id=?", (up["upload_id"],))
 
 
+def _limites_cadastro(c, d, agora_s):
+    if c.execute("SELECT COUNT(*) FROM pet WHERE owner_id=?", (d,)).fetchone()[0] >= LIM["pets_por_conta"]:
+        raise ErroApi(409, "PET_LIMIT", {})
+    hoje = c.execute("SELECT COUNT(*) FROM pet WHERE owner_id=? AND created_at LIKE ?",
+                     (d, agora_s[:10] + "%")).fetchone()[0]
+    if hoje >= LIM["cadastros_dia_conta"]:
+        raise ErroApi(429, "RATE_LIMIT", {"retry_after_s": 3600, "action": "cadastro"})
+
+
 def h_criar_pet(ctx, p, _):
     agora = ctx.agora()
     corpo = p.corpo
@@ -740,18 +749,13 @@ def h_criar_pet(ctx, p, _):
     agora_s = C.iso(agora)
     dup = None
     with ctx.banco.tx() as c:
-        exigir_dono(c, p, agora)
+        _limites_cadastro(c, exigir_dono(c, p, agora), agora_s)   # recusa cedo, antes do cálculo lento
     salt = os.urandom(16)
     hash_marca = R.hash_sinal(norm, salt, LIM["pbkdf2_voltas"])   # lento: fora da transação, para não parar os outros
     with ctx.banco.tx() as c:
         d = exigir_dono(c, p, agora)
         vh = visita_hash(p)
-        if c.execute("SELECT COUNT(*) FROM pet WHERE owner_id=?", (d,)).fetchone()[0] >= LIM["pets_por_conta"]:
-            raise ErroApi(409, "PET_LIMIT", {})
-        hoje = c.execute("SELECT COUNT(*) FROM pet WHERE owner_id=? AND created_at LIKE ?",
-                         (d, agora_s[:10] + "%")).fetchone()[0]
-        if hoje >= LIM["cadastros_dia_conta"]:
-            raise ErroApi(429, "RATE_LIMIT", {"retry_after_s": 3600, "action": "cadastro"})
+        _limites_cadastro(c, d, agora_s)   # de novo: dois pedidos podem ter passado juntos pela primeira
         _teto_dia(c, "pet_registered", LIM["teto_pets_dia"], agora)
         ups = _uploads_validos(c, ids, d, vh)
         dup = _checar_duplicata(ctx, ups, d)
