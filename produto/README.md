@@ -1,6 +1,6 @@
 # Balik Rumah (prototype)
 
-Balik Rumah helps find lost pets by photo. Owners register a pet with two or three photos and a secret mark. Someone who finds an animal sends a photo and gets up to five registered pets that look most alike. People make the decision: the owner must confirm with the secret mark before any chat opens. The model only ranks candidates.
+Balik Rumah helps find lost pets by photo. Owners register a pet with one to five photos (two or three are recommended) and a secret mark. Someone who finds an animal sends a photo and gets up to five registered pets that look most alike. People make the decision: the owner must confirm with the secret mark before any chat opens. The model only ranks candidates.
 
 A public demonstration runs at https://balik-rumah.web.app (Firebase Hosting in front of Cloud Run; see `hospedagem/`). Everything below runs on your own computer.
 
@@ -25,8 +25,9 @@ The photo analysis needs the two model files described below. Without them the s
 ## What is simulated
 
 - **Payments.** Subscriptions and sponsorships are simulated. No payment provider is contacted. Every payment row is marked `simulated = 1`, and the database enforces it. A decline happens only when the request asks for one.
-- **Sponsorship without an account.** The name typed in the sponsorship form is stored, but it never appears on the posters or in the public panel. The panel shows totals only; the posters show only the seeded demo sponsor.
+- **Sponsorship without an account.** The name typed in the one-off sponsorship form is stored, but it never appears anywhere; the posters show only the seeded demo sponsor. The panel shows the totals and, for each shelter, the names and dedications of the supporters who asked to appear.
 - **Demo pets.** The 36 pets of the demonstration are drawings, not real animals. A search that finds a drawing does not measure how well the model works.
+- **Chats.** The limit on chats per found photo counts only chats that are not closed.
 - **Alerts.** Alerts are stored in the database and shown in the in-app inbox. No e-mail or SMS is sent.
 - **Accounts.** Accounts are anonymous. The account lives in a cookie in the browser: clearing cookies loses access to the pets registered there. "My pets" has buttons to delete one pet or everything; whoever sent a found photo can delete it from the results or from the chat. With a bucket, deleted data can stay in its backup copies for as long as the bucket keeps them (7 days in our setup).
 

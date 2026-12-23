@@ -28,7 +28,8 @@ BR.ui.init().then(function () {
   function fieldTargets() {
     return {
       area: areaInput, name: nameInput, secret_mark: secretInput, main_color: colour,
-      species: document.getElementById('species-field'), photos: document.getElementById('photos-field')
+      species: document.getElementById('species-field'), photos: document.getElementById('photos-field'),
+      upload_ids: document.getElementById('photos-field')
     };
   }
 
@@ -41,8 +42,10 @@ BR.ui.init().then(function () {
     if (!colour.value) errors.push([colour, t('FIELD_REQUIRED')]);
     var area = clean(areaInput.value);
     if (!area) errors.push([areaInput, t('FIELD_REQUIRED')]);
-    else if (/\d/.test(area)) errors.push([areaInput, t('FIELD_INVALID')]);
-    if (clean(secretInput.value).length < 4) errors.push([secretInput, t('FIELD_INVALID')]);
+    else if (/\d/.test(area)) errors.push([areaInput, t('FIELD_AREA_INVALID')]);
+    var secret = clean(secretInput.value);
+    if (!secret) errors.push([secretInput, t('FIELD_REQUIRED')]);
+    else if (secret.length < 4) errors.push([secretInput, t('FIELD_SECRET_SHORT')]);
     return errors;
   }
 
@@ -72,7 +75,7 @@ BR.ui.init().then(function () {
     };
     saving = true;
     refreshButtons();
-    BR.ui.setState(state, 'loading', { text: t('COMMON_LOADING') });
+    BR.ui.setState(state, 'loading', { text: t('F1_LOADING') });
     BR.api.ensureSession(area)
       .then(function () { return BR.api.createPet(payload); })
       .then(function () {
@@ -150,14 +153,20 @@ BR.ui.init().then(function () {
     var picker = null;
     var pickerBox = el('div');
     var savingPhotos = false;
+    var addMsg = el('p', { class: 'field-error', role: 'alert' });
+    addMsg.hidden = true;
+    function showAddMsg(text) {
+      addMsg.textContent = text || '';
+      addMsg.hidden = !text;
+    }
     var savePhotos = el('button', {
       type: 'button', class: 'btn btn-auto', text: t('F1_BUTTON_SAVE_PHOTOS'),
       onclick: function () {
         if (!picker || savingPhotos) return;
-        if (picker.isBusy() || picker.hasErrors() || picker.uploadIds().length === 0) {
-          BR.ui.setState(petsBox, 'error', { text: t('F1_PHOTO_FIX') });
-          return;
-        }
+        if (picker.isBusy()) { showAddMsg(t('PHOTO_WAIT')); return; }
+        if (picker.hasErrors()) { showAddMsg(t('F1_PHOTO_FIX')); return; }
+        if (picker.uploadIds().length === 0) { showAddMsg(t('PHOTO_CHOOSE_FIRST')); return; }
+        showAddMsg(null);
         savingPhotos = true;
         savePhotos.disabled = true;
         BR.api.addPetPhotos(p.pet_id, picker.uploadIds()).then(function () {
@@ -165,20 +174,23 @@ BR.ui.init().then(function () {
         }, function (err) {
           savingPhotos = false;
           savePhotos.disabled = false;
-          BR.ui.setState(petsBox, 'error', { text: BR.ui.errorText(err) });
+          showAddMsg(BR.ui.errorText(err));
         });
       }
     });
-    var addBox = el('div', { class: 'stack-s' }, [pickerBox, savePhotos]);
+    var addBox = el('div', { class: 'stack-s', id: 'add-photos-' + p.pet_id }, [pickerBox, addMsg, savePhotos]);
     addBox.hidden = true;
 
     var addBtn = el('button', {
       type: 'button', class: 'btn btn-plain btn-auto', text: t('F1_BUTTON_ADD_PHOTOS'),
       onclick: function () {
         addBox.hidden = !addBox.hidden;
+        addBtn.setAttribute('aria-expanded', addBox.hidden ? 'false' : 'true');
         if (!addBox.hidden && !picker) picker = BR.ui.photoPicker(pickerBox, { max: 5 - count });
       }
     });
+    addBtn.setAttribute('aria-expanded', 'false');
+    addBtn.setAttribute('aria-controls', addBox.id);
     if (count >= 5) addBtn.setAttribute('disabled', '');
 
     var actions = [addBtn];

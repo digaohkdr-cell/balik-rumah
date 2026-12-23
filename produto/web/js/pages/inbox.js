@@ -9,7 +9,12 @@ BR.ui.init().then(function () {
   if (!box) return;
 
   api.me().then(function () {
-    return Promise.all([api.listThreads(), api.listPets(), api.notices()]);
+    function soft(p, empty) { return p.then(null, function () { return empty; }); }
+    return Promise.all([
+      soft(api.listThreads(), { threads: [] }),
+      soft(api.listPets(), { pets: [] }),
+      soft(api.notices(), { notices: [] })
+    ]);
   }).then(function (res) {
     var names = {};
     ((res[1] && res[1].pets) || []).forEach(function (p) { names[p.pet_id] = p.name || ''; });

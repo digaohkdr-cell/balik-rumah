@@ -34,7 +34,9 @@ def assinar(c, ctx, dono: str, corpo: dict, agora) -> dict:
         "SELECT COUNT(*) FROM payment WHERE owner_id=? AND status='declined' AND created_at LIKE ?",
         (dono, dia + "%")).fetchone()[0]
     if recusas >= LIMITES["recusas_dia"]:
-        raise ErroApi(429, "DECLINE_LIMIT", {"retry_after_s": 3600})
+        # As recusas contam por dia UTC: esperar até a próxima meia-noite UTC.
+        espera = max(1, 86400 - (agora.hour * 3600 + agora.minute * 60 + agora.second))
+        raise ErroApi(429, "DECLINE_LIMIT", {"retry_after_s": espera})
 
     aprovado = simular == "approve"
     # Quem cancela e assina de novo no mesmo mês não paga duas vezes.
@@ -45,7 +47,10 @@ def assinar(c, ctx, dono: str, corpo: dict, agora) -> dict:
     taxa = LIMITES["taxa_sen"] if aprovado else 0
     agora_iso = iso(agora)
     pid = pago["payment_id"] if pago else novo_id("pay")
-    if not pago:
+    if pago:
+        # O pagamento do mês passa a creditar o abrigo escolhido agora, não o da assinatura cancelada.
+        c.execute("UPDATE payment SET shelter_id=? WHERE payment_id=?", (abrigo, pid))
+    else:
         c.execute(
             "INSERT INTO payment (payment_id, simulated, kind, owner_id, shelter_id, sponsor_name, amount_sen, fee_sen,"
             " status, month, created_at, seeded) VALUES (?,1,'subscription',?,?,NULL,?,?,?,?,?,0)",

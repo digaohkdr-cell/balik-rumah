@@ -63,7 +63,10 @@ BR.ui.init().then(function () {
     var file = sampleSelect.value;
     var sample = null;
     samples.forEach(function (s) { if (s.file === file) sample = s; });
-    if (!sample) return;
+    if (!sample) {
+      BR.ui.setState(sampleState, 'error', { text: t('ERROR_GENERIC') });
+      return;
+    }
     BR.api.sampleBlob(file).then(function (blob) {
       BR.ui.setState(sampleState, 'success');
       photo.addBlob(blob);
@@ -77,10 +80,18 @@ BR.ui.init().then(function () {
 
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
-    if (busy || photo.isBusy()) return;
+    if (busy) return;
+    if (photo.isBusy()) {
+      BR.ui.setState(state, 'error', { text: t('PHOTO_WAIT') });
+      return;
+    }
     BR.ui.clearErrors(form);
     if (photo.hasErrors()) {
+      var photoField = document.getElementById('photo-field');
       BR.ui.setState(state, 'error', { text: t('F2_PHOTO_FIX') });
+      BR.ui.fieldError(photoField, t('F2_PHOTO_FIX'));
+      var focusable = photoField.querySelector('input, button');
+      if (focusable) focusable.focus();
       return;
     }
     var ids = photo.uploadIds();
@@ -90,7 +101,7 @@ BR.ui.init().then(function () {
     if (ids.length === 0) problems.push([document.getElementById('photo-field'), t('FIELD_REQUIRED')]);
     if (!speciesInput) problems.push([document.getElementById('species-field'), t('FIELD_REQUIRED')]);
     if (!area) problems.push([areaInput, t('FIELD_REQUIRED')]);
-    else if (/\d/.test(area)) problems.push([areaInput, t('FIELD_INVALID')]);
+    else if (/\d/.test(area)) problems.push([areaInput, t('FIELD_AREA_INVALID')]);
     if (problems.length) {
       problems.forEach(function (p) { BR.ui.fieldError(p[0], p[1]); });
       var first = problems[0][0];
@@ -168,6 +179,9 @@ BR.ui.init().then(function () {
     if (used) {
       filterLine.textContent = t('F3_FILTER_USED', { filter: filterText(used) });
       filterLine.hidden = false;
+    } else {
+      filterLine.textContent = '';
+      filterLine.hidden = true;
     }
     if (!list.length) {
       BR.ui.setState(stateF3, 'empty', { text: t('F3_NO_CARDS') });
@@ -189,9 +203,11 @@ BR.ui.init().then(function () {
     });
     var report = el('button', {
       type: 'button', class: 'btn btn-plain btn-auto', text: t('F3_LINK_REPORT'),
-      onclick: function () { sendReport(c, note); }
+      onclick: function () { sendReport(c, note, report); }
     });
-    var card = BR.ui.petCard(c, { rank: rank, total: total, actions: [contact, report] });
+    var actions = [contact, report];
+    if (c.is_demo) actions.push(el('p', { class: 'note-line', text: t('F3_DEMO_CARD_NOTE') }));
+    var card = BR.ui.petCard(c, { rank: rank, total: total, actions: actions });
     return el('li', null, [card, note]);
   }
 
@@ -205,10 +221,12 @@ BR.ui.init().then(function () {
     });
   }
 
-  function sendReport(c, note) {
+  function sendReport(c, note, button) {
+    button.setAttribute('disabled', '');
     BR.api.report('pet', c.pet_id, 'listing').then(function () {
       BR.ui.clear(note).appendChild(BR.ui.banner('ok', t('F4_REPORTED')));
     }, function (err) {
+      button.removeAttribute('disabled');
       BR.ui.clear(note).appendChild(BR.ui.banner('error', BR.ui.errorText(err)));
     });
   }
@@ -220,9 +238,8 @@ BR.ui.init().then(function () {
     BR.api.listSighting(current.sightingId).then(function () {
       BR.ui.setState(stateF3, 'success', { node: BR.ui.banner('ok', t('F3_LISTED')) });
     }, function (err) {
-      BR.ui.setState(stateF3, 'error', { text: BR.ui.errorText(err) });
-    }).then(function () {
       none.removeAttribute('disabled');
+      BR.ui.setState(stateF3, 'error', { text: BR.ui.errorText(err) });
     });
   });
 
@@ -232,7 +249,6 @@ BR.ui.init().then(function () {
     busy = true;
     refreshButtons();
     var id = current.sightingId;
-    BR.ui.clear(cards);
     BR.ui.setState(stateF3, 'loading', { text: t('F3_LOADING') });
     BR.api.searchAgain(id, null).then(function (r) {
       showResults(r.candidates || [], r.filter_used);

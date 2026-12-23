@@ -2,7 +2,7 @@
    Direction: the lost-pet notice on a lamp post and the paper receipt.
    No external font, image or URL. Light theme only.
    Contrast (WCAG ratio, computed): ink/paper 13.5, ink/card 15.1, teal/paper 7.0, card/teal 7.9,
-   ink/marigold 8.3, brick/paper 5.8, card/brick 6.5, muted/paper 5.6, muted/card 6.3, ink/sand 11.4. */
+   ink/marigold 5.8, brick/paper 5.8, card/brick 6.5, muted/paper 5.6, muted/card 6.3, ink/sand 11.4. */
 
 :root {
   color-scheme: light;
@@ -75,7 +75,7 @@ main { padding: 20px 0 40px; }
   display: inline-flex; align-items: center; min-height: var(--touch); padding: 0 8px;
   color: var(--ink); font-size: 0.94rem; text-decoration: none; border-bottom: 3px solid transparent;
 }
-.site-nav a:hover { border-bottom-color: var(--sand); }
+.site-nav a:hover { border-bottom-color: var(--muted); }
 .site-nav a[aria-current="page"] { border-bottom-color: var(--teal); font-weight: 600; }
 .site-foot { border-top: var(--line); padding: 16px 0 28px; font-size: 0.88rem; color: var(--muted); }
 
@@ -90,7 +90,7 @@ main { padding: 20px 0 40px; }
 .btn-plain { color: var(--ink); background: var(--card); border-color: var(--ink); }
 .btn-plain:hover { background: var(--sand); border-color: var(--ink); color: var(--ink); }
 .btn-danger { color: var(--card); background: var(--brick); border-color: var(--brick); }
-.btn-danger:hover { background: #8A2816; border-color: #8A2816; }
+.btn-danger:hover { background: #8A2816; border-color: #8A2816; color: var(--card); }
 .btn-link {
   min-height: var(--touch); padding: 10px 4px; width: auto; font: inherit; cursor: pointer;
   color: var(--teal); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px;
@@ -177,15 +177,16 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 /* ---------- banners ---------- */
 .banner {
   display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px;
-  background: var(--card); border: var(--line); border-left-width: 8px; border-radius: var(--radius);
+  background: var(--card); border: var(--line); border-radius: var(--radius);
 }
 .banner svg { width: 22px; height: 22px; flex: none; margin-top: 2px; }
 .banner p:last-child { margin-bottom: 0; }
-.banner-info { border-left-color: var(--teal); }
-.banner-warn { border-left-color: var(--marigold); }
-.banner-error { border-color: var(--brick); border-left-color: var(--brick); }
+/* Same 2px border all round. The type is carried by the icon and the fill: info and ok on the card,
+   warn on light marigold (ink on #FBEBC0 is about 14:1, passes AA), error with a brick border. */
+.banner-info, .banner-ok { background: var(--card); }
+.banner-warn { background: #FBEBC0; }
+.banner-error { border-color: var(--brick); }
 .banner-error strong { color: var(--brick); }
-.banner-ok { border-left-color: var(--teal); }
 
 /* ---------- the four states ---------- */
 .state { padding: 18px 14px; text-align: center; border: 2px dashed var(--muted); border-radius: var(--radius); }
@@ -206,6 +207,8 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 }
 .photo-tile.is-error .thumb { border-color: var(--brick); border-width: 3px; }
 .photo-tile.is-error .status { color: var(--brick); }
+.photo-error { color: var(--brick); font-weight: 600; margin-top: 8px; }
+.note-line { font-size: 0.88rem; color: var(--muted); margin: 0; }
 .photo-tile .remove {
   position: absolute; top: -8px; right: -8px; width: 36px; height: 36px; padding: 0; cursor: pointer;
   display: flex; align-items: center; justify-content: center;

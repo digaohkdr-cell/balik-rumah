@@ -20,6 +20,7 @@ BR.ui.init().then(function () {
   var pets = [];
   var busy = false;
   var wanted = new URLSearchParams(location.search).get('pet');
+  var justMarked = null; /* pet_id the user just marked as lost: no "already lost" notice for it */
 
   document.title = t('F5_TITLE');
 
@@ -46,7 +47,9 @@ BR.ui.init().then(function () {
     render();
   }
 
-  function load() {
+  /* keepId: pet to keep selected after reloading; default is the current choice, then ?pet= from the URL. */
+  function load(keepId) {
+    var want = keepId || select.value || wanted;
     BR.ui.setState(state, 'loading', { text: t('COMMON_LOADING') });
     return BR.api.listPets().then(function (r) {
       pets = (r && r.pets) || [];
@@ -58,13 +61,13 @@ BR.ui.init().then(function () {
         select.appendChild(el('option', { value: p.pet_id, text: petName(p) + ' (' + BR.ui.speciesName(p.species) + ', ' + p.area + ')' }));
       });
       var keep = null;
-      pets.forEach(function (p) { if (p.pet_id === wanted) keep = p.pet_id; });
+      pets.forEach(function (p) { if (p.pet_id === want) keep = p.pet_id; });
       if (keep) select.value = keep;
       render();
       return true;
     }, function (err) {
       if (err.status === 401) return empty();
-      BR.ui.setState(state, 'error', { text: BR.ui.errorText(err), onRetry: load });
+      BR.ui.setState(state, 'error', { text: BR.ui.errorText(err), onRetry: function () { load(); } });
       return false;
     });
   }
@@ -85,12 +88,12 @@ BR.ui.init().then(function () {
       main_color: p.main_color, area: p.area, status: p.status, is_demo: p.is_demo
     }, {}));
     f5text.textContent = t('F5_TEXT', { area: p.area });
-    f5text.hidden = false;
+    f5text.hidden = p.status === 'lost';
     posterLink.href = 'poster.html?pet=' + encodeURIComponent(p.pet_id);
-    posterLink.hidden = false;
+    posterLink.hidden = p.status !== 'lost';
     markBtn.disabled = busy || p.status === 'lost';
     foundBtn.hidden = p.status !== 'lost';
-    if (p.status === 'lost') {
+    if (p.status === 'lost' && p.pet_id !== justMarked && p.alert && p.alert.sent_at) {
       detail.appendChild(BR.ui.banner('warn', BR.ui.errorText({
         code: 'ALREADY_LOST', detail: { sent_at: p.alert && p.alert.sent_at }
       })));
@@ -120,6 +123,7 @@ BR.ui.init().then(function () {
   }
 
   select.addEventListener('change', function () {
+    justMarked = null;
     renderSightings([]);
     render();
   });
@@ -145,7 +149,8 @@ BR.ui.init().then(function () {
     BR.ui.setState(state, 'loading', { text: t('F5_LOADING') });
     BR.api.markLost(p.pet_id).then(function (r) {
       var alert = (r && r.alert) || {};
-      return load().then(function (ok) {
+      justMarked = p.pet_id;
+      return load(p.pet_id).then(function (ok) {
         if (ok === false) return;
         if (alert.queued) {
           BR.ui.setState(state, 'error', { text: t('F5_ERROR') });
@@ -156,7 +161,7 @@ BR.ui.init().then(function () {
       });
     }, function (err) {
       if (err && err.code === 'ALREADY_LOST') {
-        return load().then(function () {
+        return load(p.pet_id).then(function () {
           BR.ui.setState(state, 'error', { text: BR.ui.errorText(err) });
         });
       }
@@ -173,11 +178,13 @@ BR.ui.init().then(function () {
     setBusy(true);
     BR.ui.setState(state, 'loading', { text: t('COMMON_LOADING') });
     BR.api.markFound(p.pet_id).then(function () {
-      return load().then(function (ok) {
+      justMarked = null;
+      return load(p.pet_id).then(function (ok) {
         if (ok === false) return;
+        renderSightings([]);
         BR.ui.setState(state, 'success', { node: [
           BR.ui.banner('ok', t('F5_FOUND_OK')),
-          BR.ui.supportInvite(p.name || '', function () { /* "Not now": closes without asking again */ })
+          BR.ui.supportInvite(p.name || '', function () { /* "Not now": hides the invitation until the next page load */ })
         ] });
       });
     }, function (err) {

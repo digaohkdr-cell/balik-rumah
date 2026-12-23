@@ -12,6 +12,7 @@
     ERROR_GENERIC: 'Something went wrong. Your details were not saved. Try again.',
     LOADING_GENERIC: 'Working on it...',
     CANCEL: 'Cancel',
+    COMMON_CANCEL: 'Cancel',
     RETRY: 'Try again',
     EDGE_3: 'This file can\'t be used. Send a JPEG, PNG or WebP photo of up to 10 MB.',
     EDGE_6: 'Connection lost. Nothing was saved. Your details are still here. Try again when you\'re online.',
@@ -35,7 +36,7 @@
     CARD_PHOTO_ALT_NO_COLOUR: 'Photo of a registered {species}, {area}'
   };
 
-  var COLOURS = { 1: 'Black', 2: 'Brown', 3: 'Golden', 4: 'Yellow', 5: 'Cream', 6: 'Gray', 7: 'White' };
+  var COLOURS = { 1: 'Black', 2: 'Brown', 3: 'Golden', 4: 'Yellow', 5: 'Cream', 6: 'Grey', 7: 'White' };
 
   /* API or client error code -> text key (plan 2.8). Codes not listed use their own name as the key. */
   var ERROR_KEYS = {
@@ -170,11 +171,13 @@
     return sign + 'RM' + whole + '.' + (cents.length < 2 ? '0' + cents : cents);
   }
   function formatDate(iso) {
+    if (iso == null || iso === '') return '';
     var d = new Date(iso);
     if (isNaN(d.getTime())) return '';
     return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   }
   function formatDateTime(iso) {
+    if (iso == null || iso === '') return '';
     var d = new Date(iso);
     if (isNaN(d.getTime())) return '';
     return formatDate(iso) + ', ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -247,11 +250,19 @@
     if (old) old.parentNode.removeChild(old);
     if (!message) {
       input.removeAttribute('aria-invalid');
-      input.removeAttribute('aria-describedby');
+      var before = input.getAttribute('data-described-before');
+      input.removeAttribute('data-described-before');
+      if (before) input.setAttribute('aria-describedby', before);
+      else input.removeAttribute('aria-describedby');
       return;
     }
+    if (input.getAttribute('aria-invalid') !== 'true') {
+      var current = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (x) { return x && x !== id; }).join(' ');
+      input.setAttribute('data-described-before', current);
+    }
     input.setAttribute('aria-invalid', 'true');
-    input.setAttribute('aria-describedby', id);
+    var kept = input.getAttribute('data-described-before');
+    input.setAttribute('aria-describedby', kept ? kept + ' ' + id : id);
     var holder = input.closest('.field') || input.closest('fieldset') || input.parentNode;
     holder.appendChild(el('span', { id: id, class: 'field-error', role: 'alert', text: message }));
   }
@@ -274,19 +285,20 @@
     opts = opts || {};
     var species = speciesName(card.species);
     var colour = colourName(card.main_color);
+    var area = card.area || '';
     var info = el('div', { class: 'stack-s' }, [
       opts.rank ? el('span', { class: 'rank' }, [
-        String(opts.rank), ' ',
+        el('span', { 'aria-hidden': 'true', text: String(opts.rank) }), ' ',
         el('small', { text: t('CARD_RANK', { n: opts.rank, total: opts.total || opts.rank }) })
       ]) : null,
       el('ul', { class: 'facts' }, [
-        fact(t('CARD_SPECIES'), species), fact(t('CARD_COLOUR'), colour), fact(t('CARD_AREA'), card.area)
+        fact(t('CARD_SPECIES'), species), fact(t('CARD_COLOUR'), colour), fact(t('CARD_AREA'), area)
       ]),
       el('div', { class: 'row' }, [statusTag(card.status), card.is_demo ? stamp('SYNTHETIC_BADGE') : null])
     ]);
     var alt = colour
-      ? t('CARD_PHOTO_ALT', { species: species.toLowerCase(), colour: colour.toLowerCase(), area: card.area })
-      : t('CARD_PHOTO_ALT_NO_COLOUR', { species: species.toLowerCase(), area: card.area });
+      ? t('CARD_PHOTO_ALT', { species: species.toLowerCase(), colour: colour.toLowerCase(), area: area })
+      : t('CARD_PHOTO_ALT_NO_COLOUR', { species: species.toLowerCase(), area: area });
     var body = el('div', { class: 'body candidate' }, [
       el('img', {
         class: 'photo', src: card.thumb_url, loading: 'lazy', width: '256', height: '256',
@@ -305,7 +317,7 @@
   /* A receipt line for the panel: line('Payment fees', 2025) -> "Payment fees ........ RM20.25". */
   function receiptLine(label, sen, cls) {
     return el('div', { class: 'line' + (cls ? ' ' + cls : '') },
-      [el('dt', { text: label }), el('dd', { text: typeof sen === 'number' ? formatRM(sen) : String(sen) })]);
+      [el('dt', { text: label }), el('dd', { text: typeof sen === 'number' ? formatRM(sen) : (typeof sen === 'string' ? sen : '') })]);
   }
 
   /* Photo picker for F1 (max 5) and F2 (max 1). Uploads each photo as soon as it is chosen (step 1 of the
@@ -324,8 +336,9 @@
     var list = el('ul', { class: 'photo-grid' });
     var input = el('input', { type: 'file', accept: types.join(','), multiple: max > 1 });
     var addBtn = el('span', { class: 'btn btn-plain file-btn' }, [icon('camera'), el('span', { text: t('PHOTO_ADD') }), input]);
+    var errors = el('div');
     var message = el('div');
-    append(clear(container), [list, message, addBtn]);
+    append(clear(container), [list, errors, message, addBtn]);
     input.setAttribute('aria-label', t('PHOTO_ADD'));
 
     input.addEventListener('change', function () {
@@ -373,6 +386,7 @@
 
     function render() {
       clear(list);
+      clear(errors);
       items.forEach(function (item, index) {
         var n = index + 1;
         var statusText = item.status === 'uploading' ? t('PHOTO_UPLOADING')
@@ -385,6 +399,11 @@
           }),
           el('span', { class: 'status', text: statusText })
         ]));
+      });
+      items.forEach(function (item, index) {
+        if (item.status === 'error' && item.error) {
+          errors.appendChild(el('p', { class: 'photo-error', role: 'alert', text: t('PHOTO_ALT', { n: index + 1 }) + ': ' + item.error }));
+        }
       });
       addBtn.hidden = items.length >= max;
     }
@@ -410,7 +429,7 @@
   }
 
   /* Shown only after a pet is back home or a confirmed chat is ended by its owner. The pet's name goes to
-     support.html through sessionStorage (never the URL), for the editable dedication. "Not now" closes it for good. */
+     support.html through sessionStorage (never the URL), for the editable dedication. "Not now" hides it only until the next page load. */
   function supportInvite(petName, onSkip) {
     var node = el('section', { class: 'notice-card' }, el('div', { class: 'body stack-s' }, [
       el('h2', { text: t('FOUND_THANKS_TITLE') }),
@@ -439,7 +458,7 @@
       clear(note);
       ask.hidden = true;
       box.hidden = false;
-      yes.focus();
+      question.focus();
     } });
     var yes = el('button', { type: 'button', class: 'btn btn-danger btn-auto', text: t('ERASE_YES'), onclick: function () {
       yes.disabled = no.disabled = true;
@@ -457,7 +476,8 @@
       back();
       ask.focus();
     } });
-    var box = el('div', { class: 'stack-s' }, [el('p', { text: t(o.confirm) }), el('div', { class: 'row' }, [yes, no])]);
+    var question = el('p', { tabindex: '-1', text: t(o.confirm) });
+    var box = el('div', { class: 'stack-s' }, [question, el('div', { class: 'row' }, [yes, no])]);
     box.hidden = true;
     function back() {
       yes.disabled = no.disabled = false;

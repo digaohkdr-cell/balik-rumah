@@ -10,17 +10,27 @@
 
   function $(id) { return document.getElementById(id); }
 
+  /* The sponsorship confirmation is spoken once the panel has finished reloading, so a screen reader
+     does not end on "loading". */
+  var pendingSponsorNote = false;
+  function sayPendingSponsorNote() {
+    if (!pendingSponsorNote) return;
+    pendingSponsorNote = false;
+    ui.announce(t('F7_SPONSOR_SUCCESS'));
+  }
+
   var seq = 0;
   function load(month) {
     var mine = ++seq;
     ui.setState($('state'), 'loading', { text: t('F7_LOADING') });
-    api.panel(month || null).then(function (d) { if (mine === seq) render(d); }, function (err) {
+    api.panel(month || null).then(function (d) { if (mine === seq) { render(d); sayPendingSponsorNote(); } }, function (err) {
       if (mine !== seq) return;
       $('receipt-box').hidden = true;
       ui.setState($('state'), 'error', {
         text: (err && (err.code === 'NETWORK' || err.code === 'RATE_LIMIT')) ? ui.errorText(err) : t('F7_ERROR'),
         onRetry: function () { load(month); }
       });
+      sayPendingSponsorNote();
     });
   }
 
@@ -95,6 +105,7 @@
       $('sponsor-btn').disabled = false;
       nameInput.value = '';
       ui.setState(box, 'success', { node: ui.banner('ok', t('F7_SPONSOR_SUCCESS')) });
+      pendingSponsorNote = true;
       load($('month').value);
     }, function (err) {
       $('sponsor-btn').disabled = false;

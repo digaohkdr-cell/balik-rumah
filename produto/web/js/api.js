@@ -1,7 +1,7 @@
 /* Balik Rumah - API client (PLANO_CONSTRUCAO.md, 2.5). Classic script; needs embedder.js loaded first.
    Every function returns a Promise that resolves with the parsed JSON (null for 204)
    or rejects with BR.ApiError { code, status, detail }.
-   Client-side codes (never sent by the server): NETWORK, ABORTED, MODEL_TIMEOUT (photo upload over 60 s), UNKNOWN.
+   Client-side codes (never sent by the server): NETWORK, ABORTED, MODEL_TIMEOUT (photo upload over 60 s), BAD_FILE, UNKNOWN.
    Nothing here reads or shows a score: the server never sends one. */
 (function () {
   'use strict';
@@ -205,7 +205,9 @@
     },
     /* Deletes the photo, its searches and its chats. Already gone (403) counts as deleted. */
     eraseSighting: function (sightingId, token) {
-      return request('DELETE', '/api/sightings/' + enc(sightingId), {}, finder(token || store.get(sightingId)))
+      var key = token || store.get(sightingId);
+      if (!key) return Promise.reject(new ApiError('FORBIDDEN', 403));
+      return request('DELETE', '/api/sightings/' + enc(sightingId), {}, finder(key))
         .catch(function (e) { if (e.status !== 403) throw e; })
         .then(function () { store.forget(sightingId); });
     },
@@ -249,10 +251,28 @@
     /* --- demo sample pictures (synthetic drawings) --- */
     samples: function () { return request('GET', '/demo/samples.json'); },
     sampleBlob: function (file) {
-      return fetch('/demo/samples/' + enc(file), { credentials: 'same-origin' }).then(function (res) {
-        if (!res.ok) throw new ApiError('NETWORK', res.status);
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, DEFAULT_TIMEOUT_MS);
+      return fetch('/demo/samples/' + enc(file), { credentials: 'same-origin', signal: ctrl.signal }).then(function (res) {
+        if (!res.ok) {
+          return res.text().then(function (text) {
+            var code = 'NETWORK';
+            var detail;
+            try {
+              var j = JSON.parse(text);
+              if (j && j.error && j.error.code) { code = j.error.code; detail = j.error.detail; }
+            } catch (e) { /* not JSON: keep NETWORK */ }
+            throw new ApiError(code, res.status, detail);
+          }, function () { throw new ApiError('NETWORK', res.status); });
+        }
         return res.blob();
-      }, function () { throw new ApiError('NETWORK'); });
+      }, function () { throw new ApiError('NETWORK'); }).then(function (blob) {
+        clearTimeout(timer);
+        return blob;
+      }, function (e) {
+        clearTimeout(timer);
+        throw e;
+      });
     }
   };
 

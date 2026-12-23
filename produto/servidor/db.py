@@ -51,13 +51,15 @@ class Banco:
             try:
                 yield cur
             except BaseException:
-                cur.execute("ROLLBACK")
+                if self.con.in_transaction:     # sem isso, 'cannot rollback' trocaria a exceção original
+                    cur.execute("ROLLBACK")
                 raise
             else:
                 try:
                     cur.execute("COMMIT")
                 except BaseException:
-                    cur.execute("ROLLBACK")
+                    if self.con.in_transaction:
+                        cur.execute("ROLLBACK")
                     raise
                 if self.con.total_changes != antes:
                     self.versao += 1

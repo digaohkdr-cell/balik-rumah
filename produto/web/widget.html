@@ -22,7 +22,7 @@
 
         <form id="form" class="stack">
           <fieldset class="field">
-            <legend data-t="F2_LABEL_PHOTO">Photo (1)</legend>
+            <legend data-t="F2_LABEL_PHOTO">Photo of the animal</legend>
             <div id="photos"></div>
           </fieldset>
 
@@ -41,14 +41,14 @@
 
           <div class="field">
             <label for="colour" data-t="F2_LABEL_COLOUR">Main colour (optional)</label>
-            <span class="hint" data-t="F2_HINT_COLOUR">If you give a colour, results are filtered by it. You can search again without colour.</span>
-            <select id="colour" name="main_color"></select>
+            <span class="hint" id="colour-hint" data-t="F2_HINT_COLOUR">If you give a colour, results are filtered by it. You can search again without colour.</span>
+            <select id="colour" name="main_color" aria-describedby="colour-hint"></select>
           </div>
 
           <div class="field">
             <label for="area" data-t="F2_LABEL_AREA">Area (neighbourhood or city)</label>
-            <span class="hint" data-t="FIELD_AREA_HINT">Up to 40 characters, no numbers.</span>
-            <input type="text" id="area" name="area" maxlength="40" autocomplete="off" required>
+            <span class="hint" id="area-hint" data-t="FIELD_AREA_HINT">Up to 40 characters, no numbers.</span>
+            <input type="text" id="area" name="area" maxlength="40" autocomplete="off" required aria-describedby="area-hint">
           </div>
 
           <div class="btn-row">
@@ -69,10 +69,10 @@
 
         <ol id="cards" class="plain-list stack"></ol>
           <div id="only-demo" hidden></div>
-        <p id="no-cards" class="muted" data-t="F3_NO_CARDS" hidden>No registered pet is in this list yet. You can register the animal you found, so owners can find it later.</p>
+        <p id="no-cards" class="muted" data-t="F3_NO_CARDS" hidden>No registered pet is in this list yet. You can keep this photo listed, so owners can find it later.</p>
 
         <div class="btn-row">
-          <button type="button" class="btn btn-plain" id="none-btn" data-t="F3_BUTTON_NONE">None of these, register the animal I found</button>
+          <button type="button" class="btn btn-plain" id="none-btn" data-t="F3_BUTTON_NONE">None of these: keep this photo listed so the owner can find it</button>
           <button type="button" class="btn btn-plain" id="nocolour-btn" data-t="F3_BUTTON_NO_COLOUR">Search again without colour</button>
         </div>
 

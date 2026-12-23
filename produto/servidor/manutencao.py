@@ -1,6 +1,6 @@
 """Limpeza por prazo (PLANO_CONSTRUCAO.md, 2.1 e REGRAS.md, seção 2). Prazos são suposições, a calibrar.
 
-Roda na partida do servidor e pode ser chamada com um relógio falso (BR_NOW nos testes).
+Roda na partida, de hora em hora e, com bucket, junto de pedidos. Pode ser chamada com um relógio falso (BR_NOW nos testes).
 """
 from datetime import timedelta
 
@@ -23,7 +23,7 @@ def renovar_demo(c, agora) -> int:
 
 def limpar(banco, midia, agora) -> dict:
     cont = {"uploads": 0, "fotos_achado": 0, "matches": 0, "conversas": 0, "sessoes": 0,
-            "eventos": 0, "taxas_limite": 0}
+            "eventos": 0, "taxas_limite": 0, "contas": 0}
     arquivos = []
     with banco.tx() as c:
         corte_up = iso(agora - timedelta(hours=LIMITES["retencao_upload_horas"]))

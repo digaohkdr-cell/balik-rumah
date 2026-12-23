@@ -3,8 +3,8 @@ BR.ui.init().then(function () {
   'use strict';
   var box = document.getElementById('state');
 
+  /* No loading state on open: the box shows something only if the check fails. */
   function check() {
-    BR.ui.setState(box, 'loading', { text: BR.ui.t('COMMON_LOADING') });
     BR.api.health().then(function () {
       BR.ui.setState(box, 'success');
     }, function (err) {

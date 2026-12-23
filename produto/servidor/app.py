@@ -343,8 +343,9 @@ def _contar_no_teto(c, acao, agora):
 
 
 def _limitar_dia(ctx, p, acao, limite):
-    """Conta a ação por IP no dia (UTC). A chave do IP já muda a cada dia (chave_ip). Tentativas recusadas
-    também contam, para que pagar e recusar não dê mais tentativas."""
+    """Conta a ação por IP no dia (UTC). A chave do IP já muda a cada dia (chave_ip). Conta toda tentativa que
+    passa por esta checagem, inclusive as recusadas depois (pagar e recusar não dá mais tentativas); as
+    bloqueadas aqui pelo limite não são gravadas."""
     chave = ctx.chave_ip(p.ip)
     agora = ctx.agora()
     with ctx.banco.tx() as c:
@@ -828,7 +829,8 @@ def h_apagar_pet(ctx, p, prm):
 
 
 def _possiveis_achados(c, pet):
-    """Achados listados da mesma espécie comparados com as fotos do pet. Não medido nesse sentido (N14)."""
+    """Ordena os achados listados da mesma espécie pela semelhança com as fotos do pet (busca do dono para os
+    achados). Esse sentido da busca não foi medido no notebook."""
     fotos = c.execute("SELECT animal FROM pet_photo WHERE pet_id=?", (pet["pet_id"],)).fetchall()
     if not fotos:
         return []
@@ -1018,7 +1020,7 @@ def h_abrir_conversa(ctx, p, _):
         ex = c.execute("SELECT thread_id FROM thread WHERE sighting_id=? AND pet_id=?", (sid, pid)).fetchone()
         if ex is not None:
             return 201, {"thread_id": ex["thread_id"]}
-        n = c.execute("SELECT COUNT(*) FROM thread WHERE sighting_id=?", (sid,)).fetchone()[0]
+        n = c.execute("SELECT COUNT(*) FROM thread WHERE sighting_id=? AND state<>'closed'", (sid,)).fetchone()[0]
         if n >= LIM["conversas_por_achado"]:
             raise ErroApi(409, "THREAD_LIMIT", {})
         tid = R.novo_id("t")
@@ -1134,7 +1136,9 @@ def h_mensagem(ctx, p, prm):
         hoje = c.execute("SELECT COUNT(*) FROM message WHERE thread_id=? AND sender_role=? AND sent_at LIKE ?",
                          (prm[0], papel, C.iso(agora)[:10] + "%")).fetchone()[0]
         if hoje >= LIM["mensagens_dia"]:
-            raise ErroApi(429, "RATE_LIMIT", {"retry_after_s": 3600, "action": "mensagem"})
+            # O contador é do dia UTC: esperar até a próxima meia-noite UTC.
+            espera = max(1, 86400 - (agora.hour * 3600 + agora.minute * 60 + agora.second))
+            raise ErroApi(429, "RATE_LIMIT", {"retry_after_s": espera, "action": "mensagem"})
         sent = C.iso(agora)
         c.execute("INSERT INTO message (message_id, thread_id, sender_role, text, sent_at) VALUES (?,?,?,?,?)",
                   (R.novo_id("m"), prm[0], papel, texto, sent))

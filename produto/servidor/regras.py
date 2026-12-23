@@ -133,7 +133,9 @@ def validar_nome_patrocinador(valor) -> str:
     return t
 
 
-_LINK = re.compile(r"https?:|www\.|[\w-]\.[a-z]{2,}(?:/|\b)", re.IGNORECASE)
+# 'https?:' e 'www.' sem diferenciar caixa. Domínio: depois do ponto, 2+ letras todas minúsculas ou todas
+# maiúsculas e sem outra letra em seguida; assim 'Rex.Te amamos' passa e 'site.com', 'SITE.COM', 'wa.me/1' não.
+_LINK = re.compile(r"(?i:https?:|www\.)|[\w-]\.(?:[a-z]{2,}|[A-Z]{2,})(?![^\W\d_])(?:/|\b)")
 
 
 def validar_texto_publico(valor, campo, maximo):

@@ -405,6 +405,8 @@ class Armazem:
         """Apaga fotos do bucket que o banco não cita (sobras de uma queda no meio de um pedido)."""
         if int(self.gcs.metadados(OBJETO_BANCO)["generation"]) != self.geracao:
             return 0      # outra máquina gravou: este banco está atrasado e não sabe quais fotos valem
+        if self.pendente or self.banco.versao_salva != self.banco.versao:
+            return 0      # há mudança no banco em memória ainda não gravada no bucket: não apagar nada agora
         limite = datetime.now(timezone.utc) - FOLGA_ORFA
         achadas = self.gcs.listar(PASTA_MIDIA)
         citadas = self.banco.fotos_citadas()     # lido depois da lista: foto nova no banco nunca parece sobra
@@ -412,6 +414,10 @@ class Armazem:
         for nome, criado in achadas:
             quando = datetime.fromisoformat(criado.replace("Z", "+00:00"))
             if nome[len(PASTA_MIDIA):] not in citadas and quando < limite:
-                self.gcs.apagar(nome)
+                try:
+                    self.gcs.apagar(nome)
+                except ErroArmazem as ex:
+                    print(f"AVISO: foto órfã ainda no bucket, nova tentativa depois ({ex})", file=sys.stderr)
+                    continue
                 n += 1
         return n

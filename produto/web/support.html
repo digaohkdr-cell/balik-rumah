@@ -24,8 +24,8 @@
         <ul class="site-nav">
           <li><a href="found.html" data-t="NAV_FOUND">Found a pet</a></li>
           <li><a href="register.html" data-t="NAV_PETS">My pets</a></li>
-          <li><a href="lost.html" data-t="NAV_LOST">Lost my pet</a></li>
-          <li><a href="support.html" data-t="NAV_SUPPORT">Support a shelter</a></li>
+          <li><a href="lost.html" data-t="NAV_LOST">Lost a pet</a></li>
+          <li><a href="support.html" data-t="NAV_SUPPORT">Shelter Supporter</a></li>
           <li><a href="panel.html" data-t="NAV_PANEL">Where the money goes</a></li>
         </ul>
       </nav>
@@ -37,15 +37,15 @@
       <h1 data-t="F6_TITLE">Shelter Supporter (simulated)</h1>
       <p class="lede" data-t="F6_PLAN">Monthly donation: RM10 per month, with recognition.</p>
 
-      <div class="banner banner-warn"><p data-t="SIMULATED_NOTICE">SIMULATED PAYMENT. No real charge is made. This is a demonstration.</p></div>
+      <div class="banner banner-warn"><p data-t="SIMULATED_NOTICE">Simulated payment. No real charge is made. This is a demonstration.</p></div>
 
       <section class="stack-s" aria-labelledby="benefits-title">
         <h2 id="benefits-title" data-t="F6_INCLUDED_TITLE">What the supporter gets</h2>
         <ul class="tick-list">
           <li data-t="F6_BENEFIT_1">You choose the shelter or rescuer that receives the net amount.</li>
-          <li data-t="F6_BENEFIT_2">Your name on the public wall of that shelter, or stay anonymous.</li>
-          <li data-t="F6_BENEFIT_3">An optional dedication on the wall (for example, 'In honour of ...').</li>
-          <li data-t="F6_BENEFIT_4">A list of your own payments, with the fee and what reached the shelter</li>
+          <li data-t="F6_BENEFIT_2">Your name on the public list under that shelter, on Where the money goes, or stay anonymous.</li>
+          <li data-t="F6_BENEFIT_3">An optional dedication next to your name (for example, 'In honour of ...').</li>
+          <li data-t="F6_BENEFIT_4">A list of your own payments, with the fee and what reached the shelter.</li>
           <li data-t="F6_BENEFIT_5">Cancel at any time. Cancelling takes effect from the next charge.</li>
         </ul>
       </section>
@@ -55,6 +55,7 @@
       <!-- Current status: shown when the owner already has a subscription (or a cancelled one). -->
       <section id="status-box" class="stack" hidden>
         <div class="banner banner-ok"><p id="status-text"></p></div>
+        <p id="see-panel" hidden><a href="panel.html" data-t="F6_SEE_PANEL">See the public list on Where the money goes</a></p>
         <div id="cancel-box" class="stack" hidden>
           <div class="banner banner-warn"><p data-t="EDGE_10">Cancelling takes effect from the next charge. Refunds only for billing errors. Your pets stay registered and can still be found.</p></div>
           <div class="btn-row">
@@ -69,11 +70,11 @@
           <select id="shelter" name="shelter_id" required></select>
         </div>
         <div class="field">
-          <label for="wall" data-t="F6_NAME_LABEL">Name on the wall (optional)</label>
+          <label for="wall" data-t="F6_NAME_LABEL">Name on the public list (optional)</label>
           <input type="text" id="wall" name="wall_name" maxlength="40" autocomplete="off">
         </div>
         <div class="field">
-          <label for="tribute" data-t="F6_DEDICATION_LABEL">Dedication (optional)</label>
+          <label for="tribute" data-t="F6_DEDICATION_LABEL">Dedication (optional, shown publicly)</label>
           <input type="text" id="tribute" name="tribute" maxlength="140" autocomplete="off">
         </div>
         <div class="field">
@@ -84,8 +85,9 @@
           </select>
         </div>
         <p class="small" data-t="SUPPORT_HONESTY">Supporting changes nothing about finding your pet. Registration, search, alerts, posters and chat are free for everyone.</p>
+        <p class="small" data-t="F6_PAY_BREAKDOWN">RM10.00 a month. Assumed payment fee RM1.35; RM8.65 reaches the shelter you choose.</p>
         <div class="btn-row">
-          <button type="submit" class="btn" id="pay-btn" data-t="F6_BUTTON_PAY">Pay (simulated)</button>
+          <button type="submit" class="btn" id="pay-btn" data-t="F6_BUTTON_PAY">Pay RM10 a month (simulated)</button>
         </div>
       </form>
 

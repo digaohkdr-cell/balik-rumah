@@ -24,8 +24,8 @@
         <ul class="site-nav">
           <li><a href="found.html" data-t="NAV_FOUND">Found a pet</a></li>
           <li><a href="register.html" data-t="NAV_PETS">My pets</a></li>
-          <li><a href="lost.html" data-t="NAV_LOST">Lost my pet</a></li>
-          <li><a href="support.html" data-t="NAV_SUPPORT">Support a shelter</a></li>
+          <li><a href="lost.html" data-t="NAV_LOST">Lost a pet</a></li>
+          <li><a href="support.html" data-t="NAV_SUPPORT">Shelter Supporter</a></li>
           <li><a href="panel.html" data-t="NAV_PANEL">Where the money goes</a></li>
         </ul>
       </nav>
@@ -52,13 +52,13 @@
           <p class="mono" id="chat-state"></p>
 
           <div class="pair" id="pair" hidden>
-            <figure><img id="img-found" alt="" width="256" height="256"><figcaption id="cap-found"></figcaption></figure>
+            <figure><img id="img-found" alt="Photo of the animal found" width="256" height="256"><figcaption id="cap-found"></figcaption></figure>
             <figure><img id="img-pet" alt="Photo of the registered pet" width="256" height="256"><figcaption data-t="F4_PHOTO_PET">Registered pet</figcaption></figure>
           </div>
           <p class="small muted" data-t="F4_COMPARE">Look at both photos before you decide. Only people can confirm.</p>
 
-          <div id="pending-box" class="banner banner-warn" hidden><p data-t="PENDING_OWNER">Waiting for the owner to confirm the secret mark. Nobody can write in this chat until then.</p></div>
-          <div id="confirmed-box" class="banner banner-ok" hidden><p id="confirmed-text"></p></div>
+          <div id="pending-box" class="banner banner-warn" hidden><div><p data-t="PENDING_OWNER">Waiting for the owner to confirm the secret mark. Nobody can write in this chat until then.</p><p class="small muted" id="pending-hint" data-t="F4_PENDING_HINT" hidden>The owner sees this request under For you on the home page and on My pets.</p></div></div>
+          <div id="confirmed-box" class="banner banner-ok" hidden><div><p id="confirmed-text"></p><p><button type="button" class="btn" id="found-btn" data-t="F5_BUTTON_FOUND" hidden>I found my pet</button></p></div></div>
           <div id="closed-box" class="banner banner-warn" hidden><p data-t="CLOSED">This chat is closed.</p></div>
           <div id="thanks-box" hidden></div>
 
@@ -75,7 +75,7 @@
           <section id="owner-box" class="notice-card" hidden>
             <div class="body stack-s">
               <h2 data-t="F4_OWNER_TITLE">Are you the owner?</h2>
-              <p data-t="F4_OWNER_TEXT">Type your secret mark to confirm. The mark is not shown to the other person.</p>
+              <p data-t="F4_OWNER_TEXT">Type the secret mark you chose when you registered this pet. It is not shown to the other person.</p>
               <div id="lock-box" hidden></div>
               <form id="mark-form" class="stack-s">
                 <div class="field">
@@ -89,16 +89,18 @@
             </div>
           </section>
 
+          <p id="stale" class="small muted" role="status" data-t="F4_STALE" hidden>The chat can't be refreshed right now. These are the last messages received.</p>
+
           <div id="messages-wrap" class="stack-s">
-            <p id="messages-empty" class="muted" data-t="F4_EMPTY" hidden>Say hello. Keep personal details out of this chat.</p>
-            <ol id="messages" class="chat" aria-live="polite"></ol>
+            <p id="messages-empty" class="muted" data-t="F4_EMPTY" hidden>No messages yet. Say hello.</p>
+            <ol id="messages" class="chat"></ol>
           </div>
 
           <form id="msg-form" class="stack-s">
             <div class="field">
               <label for="msg" data-t="F4_LABEL_MESSAGE">Message</label>
-              <span class="hint" data-t="NO_CONTACT_DETAILS">Don't share phone numbers or home addresses here.</span>
-              <textarea id="msg" name="text" maxlength="500" rows="3" required></textarea>
+              <span class="hint" id="msg-hint" data-t="NO_CONTACT_DETAILS">Don't share phone numbers or home addresses here.</span>
+              <textarea id="msg" name="text" aria-describedby="msg-hint" maxlength="500" rows="3" required></textarea>
             </div>
             <p id="sending" class="muted" data-t="F4_LOADING" hidden>Sending...</p>
             <div class="btn-row">
@@ -112,6 +114,7 @@
             <button type="button" class="btn btn-plain" id="report-btn" data-t="F4_BUTTON_REPORT">Report this chat</button>
             <button type="button" class="btn btn-plain" id="close-btn" data-t="F4_BUTTON_CLOSE">End chat</button>
           </div>
+          <div id="close-confirm" class="stack-s" hidden></div>
           <div id="erase"></div>
         </div>
       </section>

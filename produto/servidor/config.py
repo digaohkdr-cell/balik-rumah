@@ -50,7 +50,7 @@ LIMITES = {
     "cadastros_dia_conta": 5,
     "denuncias_hora_ip": 10,
     "alerta_intervalo_horas": 24,
-    "conversas_por_achado": 3,
+    "conversas_por_achado": 3,          # conversas não encerradas por achado
     "mensagens_dia": 20,
     "mensagem_chars": 500,
     "digitos_bloqueio": 7,

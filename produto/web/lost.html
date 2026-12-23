@@ -55,19 +55,20 @@
       <p><a id="poster-link" href="poster.html" data-t="F5_POSTER_LINK" hidden>Print a poster</a></p>
 
       <!-- Step before the alert goes out: nothing is sent until the user confirms. -->
-      <div id="confirm" class="notice-card" hidden>
+      <div id="confirm" class="notice-card" role="group" aria-labelledby="confirm-text" hidden>
         <div class="body">
           <p id="confirm-text"></p>
         </div>
         <div class="tear btn-row">
-          <button type="button" id="confirm-yes" class="btn btn-danger" data-t="F5_BUTTON_LOST">Mark as lost</button>
+          <button type="button" id="confirm-yes" class="btn btn-danger" aria-describedby="confirm-text" data-t="F5_CONFIRM_YES">Yes, send the alert</button>
           <button type="button" id="confirm-no" class="btn btn-plain" data-t="COMMON_CANCEL">Cancel</button>
         </div>
       </div>
 
       <!-- Candidates from found animals listed in the same species. Not measured in that direction (N14). -->
       <section id="sightings" class="stack" aria-labelledby="sightings-title" hidden>
-        <h2 id="sightings-title" data-t="POSSIBLE_SIGHTINGS">Possible sightings of your pet. These are possible matches, not confirmations.</h2>
+        <h2 id="sightings-title" data-t="POSSIBLE_SIGHTINGS_TITLE">Possible sightings of your pet</h2>
+        <p class="small muted" data-t="POSSIBLE_SIGHTINGS_NOTE">These are possible matches, not confirmations.</p>
         <ol id="sighting-list" class="plain-list stack"></ol>
       </section>
     </div>

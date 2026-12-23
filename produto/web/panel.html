@@ -24,8 +24,8 @@
         <ul class="site-nav">
           <li><a href="found.html" data-t="NAV_FOUND">Found a pet</a></li>
           <li><a href="register.html" data-t="NAV_PETS">My pets</a></li>
-          <li><a href="lost.html" data-t="NAV_LOST">Lost my pet</a></li>
-          <li><a href="support.html" data-t="NAV_SUPPORT">Support a shelter</a></li>
+          <li><a href="lost.html" data-t="NAV_LOST">Lost a pet</a></li>
+          <li><a href="support.html" data-t="NAV_SUPPORT">Shelter Supporter</a></li>
           <li><a href="panel.html" data-t="NAV_PANEL">Where the money goes</a></li>
         </ul>
       </nav>
@@ -36,7 +36,7 @@
     <div class="wrap wrap-wide stack">
       <h1 data-t="F7_TITLE">Where the money goes</h1>
 
-      <div class="banner banner-warn"><p data-t="F7_NOTICE">SIMULATED PAYMENT. All figures on this panel are simulated.</p></div>
+      <div class="banner banner-warn"><p data-t="F7_NOTICE">Simulated payment. All figures on this panel are simulated.</p></div>
 
       <div class="field">
         <label for="month" data-t="F7_MONTH">Month</label>
@@ -46,12 +46,12 @@
       <div id="state" data-state="empty"></div>
 
       <div id="receipt-box" class="stack" hidden>
+        <div id="seeded-box" class="banner banner-info" hidden><p data-t="SEEDED_NOTE">Seeded from our base-case assumption, plus anything simulated here.</p></div>
         <section class="receipt" aria-labelledby="receipt-title">
           <h2 id="receipt-title"></h2>
           <dl id="lines"></dl>
         </section>
 
-        <div id="seeded-box" class="banner banner-info" hidden><p data-t="SEEDED_NOTE">Seeded from our base-case assumption, plus anything simulated here.</p></div>
         <p class="small muted" data-t="F7_NOTE">Shelters shown are demonstration names. No real organisation receives funds in this demo.</p>
 
         <section class="stack-s">
@@ -69,8 +69,8 @@
       </div>
 
       <section class="stack" aria-labelledby="sponsor-title">
-        <h2 id="sponsor-title"><span data-t="F7_SPONSOR_TITLE">Sponsor the free posters (simulated)</span> <span class="stamp" data-t="F7_SPONSOR_SEAL">SIMULATED</span></h2>
-        <p data-t="F7_SPONSOR_TEXT">Sponsors get a slot on every free poster. Sponsorship pays for hosting first; the rest goes to shelters. In this demo the amount enters the panel, but the name you type is not shown to anyone.</p>
+        <h2 id="sponsor-title"><span data-t="F7_SPONSOR_TITLE">Sponsor the free posters</span> <span class="stamp" aria-hidden="true" data-t="F7_SPONSOR_SEAL">SIMULATED</span></h2>
+        <p data-t="F7_SPONSOR_TEXT">Sponsors pay for the sponsor line on every free poster. Sponsorship pays for hosting first; the rest goes to shelters. In this demo the amount enters the panel and the poster keeps showing the demo sponsor; the name you type is not shown to anyone.</p>
         <form id="sponsor-form" class="stack" novalidate>
           <div class="field">
             <label for="sponsor-name" data-t="F7_SPONSOR_NAME_LABEL">Sponsor name (not shown publicly)</label>

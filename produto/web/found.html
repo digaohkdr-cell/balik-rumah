@@ -41,21 +41,21 @@
 
       <form id="form" class="stack" novalidate>
         <fieldset class="field" id="photo-field">
-          <legend data-t="F2_LABEL_PHOTO">Photo (1)</legend>
+          <legend data-t="F2_LABEL_PHOTO">Photo of the animal</legend>
           <span class="hint" data-t="ONE_ANIMAL_HINT">One animal per photo. The system can't tell animals apart in a group.</span>
           <div id="photo"></div>
         </fieldset>
 
-      <section class="stack-s" aria-labelledby="sample-title">
-        <h2 id="sample-title" class="sr-only" data-t="F2_SAMPLE_PACK">Try with a sample picture</h2>
-        <div class="field">
-          <label for="sample" data-t="F2_SAMPLE_LABEL">Choose a sample picture</label>
-          <span class="hint" data-t="F2_SAMPLE_HELP">Sample pictures are drawings of demo pets. They are not real animals.</span>
-          <select id="sample"></select>
-        </div>
-        <div id="sample-state" data-state="empty"></div>
-        <button type="button" id="sample-go" class="btn btn-plain" data-t="F2_SAMPLE_PACK">Try with a sample picture</button>
-      </section>
+        <section class="stack-s" aria-labelledby="sample-title">
+          <h2 id="sample-title" class="sr-only" data-t="F2_SAMPLE_PACK">Try with a sample picture</h2>
+          <div class="field">
+            <label for="sample" data-t="F2_SAMPLE_LABEL">Or try it with a drawing</label>
+            <span class="hint" data-t="F2_SAMPLE_HELP">Sample pictures are drawings of demo pets. They are not real animals.</span>
+            <select id="sample"></select>
+          </div>
+          <div id="sample-state" data-state="empty"></div>
+          <button type="button" id="sample-go" class="btn btn-plain" data-t="F2_SAMPLE_USE">Use this drawing</button>
+        </section>
 
         <fieldset class="field" id="species-field">
           <legend data-t="F2_LABEL_SPECIES">Species</legend>
@@ -67,14 +67,14 @@
 
         <div class="field">
           <label for="colour" data-t="F2_LABEL_COLOUR">Main colour (optional)</label>
-          <span class="hint" data-t="F2_HINT_COLOUR">If you give a colour, results are filtered by it. You can search again without colour.</span>
-          <select id="colour"></select>
+          <span class="hint" id="colour-hint" data-t="F2_HINT_COLOUR">If you give a colour, results are filtered by it. You can search again without colour.</span>
+          <select id="colour" aria-describedby="colour-hint"></select>
         </div>
 
         <div class="field">
           <label for="area" data-t="F2_LABEL_AREA">Area (neighbourhood or city)</label>
-          <span class="hint" data-t="FIELD_AREA_HINT">Up to 40 characters, no numbers.</span>
-          <input type="text" id="area" name="area" maxlength="40" autocomplete="off" list="areas">
+          <span class="hint" id="area-hint" data-t="FIELD_AREA_HINT">Up to 40 characters, no numbers.</span>
+          <input type="text" id="area" name="area" maxlength="40" autocomplete="off" list="areas" aria-describedby="area-hint">
           <datalist id="areas"></datalist>
         </div>
 
@@ -90,8 +90,7 @@
       <section id="results" class="stack" aria-labelledby="results-title" tabindex="-1">
         <h2 id="results-title" data-t="F3_TITLE">Possible matches</h2>
         <div class="stack-s">
-          <div class="banner banner-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="M12 11v6"/><path d="M12 7v.5"/></svg><p data-t="F3_BANNER">These are possible matches, not a confirmation. Contact an owner to check.</p></div>
-          <p class="small" data-t="F3_EXPECTATION">In our test with 1,000 pets, the right pet was among the five in about two out of three searches, more often for dogs than for cats. If you don't see it, register the animal you found.</p>
+          <div class="banner banner-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="M12 11v6"/><path d="M12 7v.5"/></svg><div><p data-t="F3_BANNER">These are possible matches, not a confirmation. Contact an owner to check.</p><p data-t="F3_EXPECTATION">In our test with 1,000 pets, the right pet was among the five in about two out of three searches, more often for dogs than for cats. If you don't see it, keep your photo listed with the button below.</p></div></div>
           <div class="banner banner-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 3 22 20H2Z"/><path d="M12 9v5"/><path d="M12 17v.5"/></svg><p data-t="SCAM_NOTICE">Balik Rumah never charges to return a pet. Don't pay anyone who asks for money.</p></div>
         </div>
         <div id="only-demo" hidden></div>
@@ -99,7 +98,7 @@
         <p id="filter" class="small muted" hidden></p>
         <ol id="cards" class="plain-list stack"></ol>
         <div class="btn-row" id="after">
-          <button type="button" id="none" class="btn btn-plain" data-t="F3_BUTTON_NONE">None of these, register the animal I found</button>
+          <button type="button" id="none" class="btn btn-plain" data-t="F3_BUTTON_NONE">None of these: keep this photo listed so the owner can find it</button>
           <button type="button" id="no-colour" class="btn btn-plain" data-t="F3_BUTTON_NO_COLOUR">Search again without colour</button>
         </div>
       </section>

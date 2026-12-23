@@ -47,28 +47,29 @@
       <form id="form" class="stack" novalidate>
         <fieldset class="field" id="photos-field">
           <legend data-t="F1_LABEL_PHOTOS">Photos (1 to 5)</legend>
+          <span class="hint" data-t="F1_HINT_PHOTOS">Best with photos taken in different places: the face up close and the whole body from the side.</span>
           <span class="hint" data-t="ONE_ANIMAL_HINT">One animal per photo. The system can't tell animals apart in a group.</span>
           <span class="hint" data-t="F1_HINT_PHOTO_PRIVACY">Don't send photos with a visible address or phone number.</span>
           <div id="photos"></div>
         </fieldset>
 
-        <fieldset class="field" id="species-field">
+        <fieldset class="field" id="species-field" aria-required="true">
           <legend data-t="F1_LABEL_SPECIES">Species</legend>
           <div class="choices">
-            <label class="choice"><input type="radio" name="species" value="dog"><span data-t="F1_OPTION_DOG">Dog</span></label>
-            <label class="choice"><input type="radio" name="species" value="cat"><span data-t="F1_OPTION_CAT">Cat</span></label>
+            <label class="choice"><input type="radio" name="species" value="dog" aria-required="true"><span data-t="F1_OPTION_DOG">Dog</span></label>
+            <label class="choice"><input type="radio" name="species" value="cat" aria-required="true"><span data-t="F1_OPTION_CAT">Cat</span></label>
           </div>
         </fieldset>
 
         <div class="field">
           <label for="colour" data-t="F1_LABEL_COLOUR">Main colour</label>
-          <select id="colour" name="main_color"></select>
+          <select id="colour" name="main_color" aria-required="true"></select>
         </div>
 
         <div class="field">
           <label for="area" data-t="F1_LABEL_AREA">Area (neighbourhood or city)</label>
-          <span class="hint" data-t="F1_HINT_AREA">Up to 40 characters, no numbers. Don't write a street or house number.</span>
-          <input type="text" id="area" name="area" maxlength="40" autocomplete="off" list="areas">
+          <span class="hint" id="area-hint" data-t="F1_HINT_AREA">Up to 40 characters, no numbers. Don't write a street or house number.</span>
+          <input type="text" id="area" name="area" maxlength="40" autocomplete="off" list="areas" aria-describedby="area-hint">
           <datalist id="areas"></datalist>
         </div>
 
@@ -79,8 +80,8 @@
 
         <div class="field">
           <label for="secret" data-t="F1_LABEL_SECRET">Secret mark</label>
-          <span class="hint" data-t="F1_HINT_SECRET">Describe one unique mark only you would know, like a scar or a collar detail.</span>
-          <input type="text" id="secret" name="secret_mark" maxlength="100" autocomplete="off">
+          <span class="hint" id="secret-hint" data-t="F1_HINT_SECRET">A private word or detail, at least 4 characters, that you type later to open a chat with a finder. Don't use something visible in your photos.</span>
+          <input type="text" id="secret" name="secret_mark" maxlength="100" autocomplete="off" aria-required="true" aria-describedby="secret-hint">
         </div>
 
         <div class="btn-row">

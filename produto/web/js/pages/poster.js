@@ -5,6 +5,8 @@ BR.ui.init().then(function () {
   var el = BR.ui.el;
   var state = document.getElementById('state');
   var poster = document.getElementById('poster');
+  var printBtn = document.getElementById('print');
+  printBtn.hidden = true;
   var petId = new URLSearchParams(location.search).get('pet');
 
   function findIn(list) {
@@ -43,10 +45,11 @@ BR.ui.init().then(function () {
     if (p.is_demo) stamp.appendChild(BR.ui.stamp('SYNTHETIC_BADGE'));
     document.getElementById('site').textContent = location.host;
     poster.hidden = false;
+    printBtn.hidden = false;
     BR.ui.setState(state, 'success');
   }
 
-  document.getElementById('print').addEventListener('click', function () {
+  printBtn.addEventListener('click', function () {
     window.print();
   });
 
@@ -57,8 +60,9 @@ BR.ui.init().then(function () {
 
   BR.ui.setState(state, 'loading', { text: t('COMMON_LOADING') });
   lookup().then(function (p) {
-    if (!p) {
+    if (!p || p.status !== 'lost') {
       poster.hidden = true;
+      printBtn.hidden = true;
       BR.ui.setState(state, 'empty', { text: t('POSTER_NOT_FOUND') });
       return;
     }

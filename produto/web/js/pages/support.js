@@ -31,12 +31,19 @@
 
   /* Owner state from /api/me. A 401 means no account yet: the form is shown and the account
      is created with the first tap on Pay (ensureSession), never before. */
-  function refresh() {
-    ui.setState($('state'), 'loading');
+  function refresh(quiet) {
+    /* quiet: the screen already shows the result of the user's own action, so no loading bar. */
+    if (!quiet) ui.setState($('state'), 'loading');
     return api.me().then(function (me) {
       render(me.subscription || null);
       loadPayments();
     }, function (err) {
+      if (quiet) {
+        /* The action worked but the refresh did not: keep its result, never offer a second cancel. */
+        $('cancel-box').hidden = true;
+        if (!(err && err.status === 401)) errorInto(err);
+        return;
+      }
       if (err && err.status === 401) {
         render(null);
         $('payments-box').hidden = true;
@@ -91,9 +98,11 @@
     $('status-box').hidden = !(active || cancelled);
     $('cancel-box').hidden = !active;
     $('status-text').textContent = active ? t('F6_SUCCESS') : (cancelled ? t('F6_CANCELLED') : '');
+    $('see-panel').hidden = !active;
     $('form').hidden = active;
-    if (active) ui.setState($('state'), 'success');
-    else ui.setState($('state'), 'empty', { text: t('F6_EMPTY') });
+    /* The empty hint only makes sense while no shelter is chosen. */
+    if (!active && !$('shelter').value) ui.setState($('state'), 'empty', { text: t('F6_EMPTY') });
+    else ui.setState($('state'), 'success');
   }
 
   function subscribe(ev) {
@@ -112,7 +121,9 @@
       .then(function () { return api.subscribe(body); })
       .then(function () {
         $('pay-btn').disabled = false;
-        refresh();
+        render({ status: 'active' });
+        ui.announce(t('F6_SUCCESS'));
+        refresh(true);
       }, function (err) {
         /* No retry button here: the Pay button already is the retry, and the typed values stay. */
         $('pay-btn').disabled = false;
@@ -124,7 +135,9 @@
     $('cancel-btn').disabled = true;
     api.cancelSubscription().then(function () {
       $('cancel-btn').disabled = false;
-      refresh();
+      render({ status: 'cancelled' });
+      ui.announce(t('F6_CANCELLED'));
+      refresh(true);
     }, function (err) {
       $('cancel-btn').disabled = false;
       errorInto(err);
